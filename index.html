@@ -62,6 +62,27 @@
 
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
 
+    <!-- 單一裝置限制：遭其他裝置強制登出警告橫幅 -->
+    <section id="kickedOutBanner" class="hidden bg-rose-600 text-white rounded-xl p-4 shadow-md border border-rose-700">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <span class="text-xl leading-none">🔒</span>
+          <div class="text-xs space-y-0.5">
+            <p class="font-bold text-sm">此裝置已自動登出（偵測到您的帳號在另一台裝置登入）</p>
+            <p class="text-rose-100">為保護您的工地帳本隱私與訂閱權益，同一帳號僅限 1 台裝置同時在線使用。若非您本人操作，建議立即重新登入並修改密碼。</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="dismissKickedBanner(); openAuthModal();" class="text-xs bg-white text-rose-700 hover:bg-rose-50 font-bold px-3 py-1.5 rounded-lg transition shadow-xs">
+            重新在此裝置登入
+          </button>
+          <button type="button" onclick="dismissKickedBanner()" class="text-xs text-rose-200 hover:text-white px-2 py-1">
+            關閉
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- 訂閱已到期警告橫幅（未續訂自動停權時顯示） -->
     <section id="expiredSubscriptionBanner" class="hidden bg-rose-50 border border-rose-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
       <div class="flex items-center gap-2 text-xs text-rose-900">
@@ -73,11 +94,11 @@
       </button>
     </section>
 
-    <!-- 未登入提醒橫幅（免費版即開放跨裝置雲端同步） -->
+    <!-- 未登入提醒橫幅（單一裝置登入保護與雲端同步說明） -->
     <section id="guestTipBanner" class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
       <div class="flex items-center gap-2 text-xs text-amber-900">
         <span class="text-base">☁️</span>
-        <span>免費版即享<strong>跨裝置雲端同步</strong>！登入帳號後，手機與電腦皆可即時同步帳本，訂閱 PRO 也能自動綁定您的帳號。</span>
+        <span>登入帳號可享<strong>雲端資料同步</strong>！為保護資料隱私，同一帳號僅限<strong>單一裝置登入</strong>（新裝置登入時，舊裝置將自動強制登出）。</span>
       </div>
       <button type="button" onclick="openAuthModal()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded-lg transition">
         立即登入 / 註冊
@@ -252,7 +273,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div>
             <h2 class="font-bold text-sm text-slate-800">主要工程項目進度（起迄時間、完成度 % 與施工日誌）</h2>
-            <p class="text-[11px] text-slate-400">匯出 Excel 預設收合次要項目，開啟檔案點左側「+」號即可展開檢視明細</p>
+            <p class="text-[11px] text-slate-400">匯出 Excel 已內建下拉式篩選選單，開啟即可點標頭「▼」篩選主要或次要工程</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" id="exportProgressCsvBtn" onclick="exportProgressAndLogExcel()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1.5 rounded-lg font-bold transition flex items-center gap-1">
@@ -341,7 +362,7 @@
         <div class="md:col-span-1">
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">單位</label>
           <input id="expUnit" type="text" list="unitSuggestions" placeholder="噸/包/桶" required
-            class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm text-center font-medium focus:border-amber-500 focus:outline-none">
+            class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm text-center font-medium focus:border-amber-500 focus:outline-none">
         </div>
 
         <div class="md:col-span-1 flex items-end">
@@ -553,15 +574,19 @@
     </div>
   </div>
 
-  <!-- 視窗 E：雲端帳號登入 / 註冊視窗 -->
+  <!-- 視窗 E：雲端帳號登入 / 註冊視窗（含單一裝置登入規則說明） -->
   <div id="authModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-lg font-bold text-slate-900">雲端帳號登入與同步</h3>
-          <p class="text-xs text-slate-500 mt-0.5">登入後可跨手機、平板、電腦即時同步所有工地帳本</p>
+          <p class="text-xs text-slate-500 mt-0.5">單一裝置登入保護：同時僅限 1 台裝置在線使用</p>
         </div>
         <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 leading-relaxed">
+        🔒 <strong>隱私與單機安全保護：</strong>為確保工地帳本資料機密與防止帳號共用，本系統限制同一帳號同時只能有一台裝置登入。在此裝置登入後，若原本有其他手機或電腦正在登入中，將會被<strong>自動強制登出</strong>。
       </div>
 
       <button type="button" onclick="handleGoogleLogin()" class="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-slate-800 font-bold py-2.5 px-4 rounded-xl border-2 border-slate-200 transition shadow-xs text-sm">
@@ -852,7 +877,7 @@
     </div>
   </div>
 
-  <!-- Portaly 訂閱制方案與自動續訂管理彈窗（無序號設計） -->
+  <!-- Portaly 訂閱制方案與自動續訂管理彈窗（含單一裝置登入說明） -->
   <div id="upgradeModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between">
@@ -892,13 +917,17 @@
             <span class="text-slate-600">CSV / Excel 報表匯出</span>
             <span>限前 10 筆 ➔ <strong class="text-emerald-700">完整匯出全部</strong></span>
           </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">帳號隱私與裝置限制</span>
+            <span class="font-bold text-slate-800">限單一裝置在線（後登入踢前登入）</span>
+          </div>
         </div>
 
         <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900 space-y-1">
-          <p class="font-bold">📌 自動續訂與帳號綁定說明（免輸入序號）：</p>
+          <p class="font-bold">📌 自動續訂與單機安全說明：</p>
           <p class="leading-relaxed">1. 請先點擊右上角「登入 / 註冊同步」登入您的帳號。</p>
           <p class="leading-relaxed">2. 前往 Portaly 訂閱頁結帳時，請填寫<strong>與您登入相同的 Email</strong>，系統將依您的會員信箱自動開通權限。</p>
-          <p class="leading-relaxed">3. 採<strong>每月自動扣款續訂</strong>（可隨時於付款通知信中一鍵取消）；若取消或未續扣，當期到期後將自動恢復為免費版。</p>
+          <p class="leading-relaxed">3. 為保障隱私，<strong>每個付費帳號僅限 1 台裝置同時登入</strong>；若在其他手機或電腦登入，前一台裝置會立即自動登出。</p>
         </div>
 
         <div id="userAccountHintBox" class="text-xs bg-sky-50 text-sky-900 border border-sky-200 rounded-lg px-3 py-2 font-medium">
@@ -919,7 +948,7 @@
           <span class="text-2xl">🎉</span>
           <h3 class="text-base font-bold text-emerald-900">您目前已是 築帳通 PRO 訂閱會員</h3>
           <p id="proActiveExpireInfo" class="text-xs text-emerald-800 font-semibold">訂閱狀態：有效中（每月自動續訂）</p>
-          <p class="text-[11px] text-emerald-700">已解鎖無限案場、無限筆進料記帳、送貨單拍照 ZIP 下載與完整報表匯出</p>
+          <p class="text-[11px] text-emerald-700">已解鎖無限案場、無限筆進料記帳、送貨單拍照 ZIP 下載與完整報表匯出（限單一裝置在線）</p>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
@@ -934,7 +963,7 @@
     </div>
   </div>
 
-  <!-- Firebase SDK 與多案場 / Portaly 訂閱到期自動檢查同步邏輯 -->
+  <!-- Firebase SDK 與單一裝置登入控制（Single-Device Session Enforcement） -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -970,16 +999,54 @@
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
 
+    // 每台瀏覽器裝置專屬的 Session 識別碼儲存鍵
+    const DEVICE_SESSION_KEY = "civilcost_device_session_id";
+    let isSessionValidated = false; // 確保本機尚未通過裝置驗證前，絕不誤寫雲端蓋掉別人的 Session
+
+    function generateNewSessionId() {
+      const rand = Math.random().toString(36).substring(2, 12);
+      const id = "sess_" + Date.now() + "_" + rand;
+      try {
+        localStorage.setItem(DEVICE_SESSION_KEY, id);
+      } catch (e) {}
+      return id;
+    }
+
+    function getLocalSessionId() {
+      try {
+        let id = localStorage.getItem(DEVICE_SESSION_KEY);
+        if (!id) {
+          id = generateNewSessionId();
+        }
+        return id;
+      } catch (e) {
+        return generateNewSessionId();
+      }
+    }
+
     window.currentFirebaseUser = null;
     let unsubscribeSnapshot = null;
     let authMode = "login";
+
+    window.dismissKickedBanner = function() {
+      const banner = document.getElementById("kickedOutBanner");
+      if (banner) banner.classList.add("hidden");
+    };
+
+    function showKickedBanner() {
+      const banner = document.getElementById("kickedOutBanner");
+      if (banner) {
+        banner.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
 
     function updateSyncBadge(status, text) {
       const badge = document.getElementById("syncStatusBadge");
       if (!badge) return;
       if (status === "synced") {
         badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-700 text-white border border-emerald-800 font-semibold shadow-2xs";
-        badge.textContent = text || "☁️ 雲端已同步";
+        badge.textContent = text || "☁️ 雲端已同步（單機鎖定）";
       } else if (status === "syncing") {
         badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-slate-900 text-amber-300 border border-slate-800 font-semibold shadow-2xs";
         badge.textContent = text || "🔄 同步中...";
@@ -990,6 +1057,29 @@
         badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-white/90 text-slate-800 border border-amber-700/30 font-semibold shadow-2xs";
         badge.textContent = text || "💻 單機模式（未登入）";
       }
+    }
+
+    // 執行強制登出（遭另一台裝置搶登時觸發）
+    async function forceKickOutCurrentDevice() {
+      isSessionValidated = false;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      try {
+        localStorage.removeItem(DEVICE_SESSION_KEY);
+      } catch (e) {}
+
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.error("強制登出時發生錯誤:", err);
+      }
+
+      showKickedBanner();
+      setTimeout(() => {
+        alert("⚠️ 您的帳號已在另一台裝置登入！\n\n為保護您的隱私與帳本安全，同一帳號僅限 1 台裝置同時使用，目前這台裝置已自動強制登出。");
+      }, 150);
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -1004,31 +1094,60 @@
       }
 
       if (user) {
+        window.dismissKickedBanner();
         openBtn.classList.add("hidden");
         userBar.classList.remove("hidden");
         userBar.classList.add("flex");
         guestBanner.classList.add("hidden");
         document.getElementById("userEmailDisplay").textContent = user.displayName || user.email;
 
-        updateSyncBadge("syncing", "🔄 載入雲端帳本...");
+        updateSyncBadge("syncing", "🔄 驗證裝置與載入帳本...");
         const docRef = doc(db, "users", user.uid, "workspace", "main_workspace");
+        const mySessionId = getLocalSessionId();
 
         try {
           const snap = await getDoc(docRef);
           if (!snap.exists()) {
             await setDoc(docRef, {
               ...window.workspaceState,
+              activeSessionId: mySessionId,
+              sessionUpdatedAt: new Date().toISOString(),
               userEmail: user.email || "",
               updatedAt: new Date().toISOString()
             });
+            isSessionValidated = true;
+          } else {
+            const existingData = snap.data();
+            if (!existingData.activeSessionId) {
+              await setDoc(docRef, {
+                ...existingData,
+                activeSessionId: mySessionId,
+                sessionUpdatedAt: new Date().toISOString(),
+                userEmail: user.email || "",
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+              isSessionValidated = true;
+            } else if (existingData.activeSessionId === mySessionId) {
+              isSessionValidated = true;
+            } else {
+              await forceKickOutCurrentDevice();
+              return;
+            }
           }
 
           unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
-            if (docSnap.exists()) {
-              const cloudData = docSnap.data();
-              window.applyCloudWorkspace(cloudData);
-              updateSyncBadge("synced", "☁️ 雲端即時同步中");
+            if (!docSnap.exists()) return;
+            const cloudData = docSnap.data();
+            const currentLocalSess = getLocalSessionId();
+
+            if (cloudData.activeSessionId && cloudData.activeSessionId !== currentLocalSess) {
+              forceKickOutCurrentDevice();
+              return;
             }
+
+            isSessionValidated = true;
+            window.applyCloudWorkspace(cloudData);
+            updateSyncBadge("synced", "☁️ 雲端同步（單機鎖定中）");
           }, (err) => {
             console.error("Firestore 監聽錯誤:", err);
             updateSyncBadge("error", "⚠️ 雲端連線中斷");
@@ -1038,6 +1157,7 @@
           updateSyncBadge("error", "⚠️ 無法讀取雲端");
         }
       } else {
+        isSessionValidated = false;
         openBtn.classList.remove("hidden");
         userBar.classList.add("hidden");
         userBar.classList.remove("flex");
@@ -1046,18 +1166,46 @@
       }
     });
 
+    // 主動登入成功後，立刻產生新 SessionId 搶佔登入權（將舊裝置踢下線）
+    async function claimSingleDeviceSession(user) {
+      if (!user) return;
+      const newSessionId = generateNewSessionId();
+      const docRef = doc(db, "users", user.uid, "workspace", "main_workspace");
+      const snap = await getDoc(docRef);
+
+      if (snap.exists()) {
+        await setDoc(docRef, {
+          activeSessionId: newSessionId,
+          sessionUpdatedAt: new Date().toISOString(),
+          userEmail: user.email || ""
+        }, { merge: true });
+      } else {
+        await setDoc(docRef, {
+          ...window.workspaceState,
+          activeSessionId: newSessionId,
+          sessionUpdatedAt: new Date().toISOString(),
+          userEmail: user.email || "",
+          updatedAt: new Date().toISOString()
+        });
+      }
+      isSessionValidated = true;
+    }
+
     window.syncToCloud = async function(wsData) {
       const user = window.currentFirebaseUser;
-      if (!user) return;
+      if (!user || !isSessionValidated) return;
+
+      const mySessionId = getLocalSessionId();
       updateSyncBadge("syncing", "🔄 儲存至雲端...");
       try {
         const docRef = doc(db, "users", user.uid, "workspace", "main_workspace");
         await setDoc(docRef, {
           ...wsData,
+          activeSessionId: mySessionId,
           userEmail: user.email || "",
           updatedAt: new Date().toISOString()
-        });
-        updateSyncBadge("synced", "☁️ 雲端即時同步中");
+        }, { merge: true });
+        updateSyncBadge("synced", "☁️ 雲端同步（單機鎖定中）");
       } catch (err) {
         console.error("寫入雲端失敗:", err);
         updateSyncBadge("error", "⚠️ 雲端儲存失敗");
@@ -1118,7 +1266,9 @@
     window.handleGoogleLogin = async function() {
       document.getElementById("authErrorMsg").classList.add("hidden");
       try {
-        await signInWithPopup(auth, googleProvider);
+        generateNewSessionId();
+        const cred = await signInWithPopup(auth, googleProvider);
+        await claimSingleDeviceSession(cred.user);
         window.closeAuthModal();
       } catch (err) {
         console.error(err);
@@ -1133,11 +1283,14 @@
       document.getElementById("authErrorMsg").classList.add("hidden");
 
       try {
+        generateNewSessionId();
+        let cred;
         if (authMode === "register") {
-          await createUserWithEmailAndPassword(auth, email, pwd);
+          cred = await createUserWithEmailAndPassword(auth, email, pwd);
         } else {
-          await signInWithEmailAndPassword(auth, email, pwd);
+          cred = await signInWithEmailAndPassword(auth, email, pwd);
         }
+        await claimSingleDeviceSession(cred.user);
         window.closeAuthModal();
       } catch (err) {
         console.error(err);
@@ -1161,12 +1314,16 @@
 
     window.handleLogout = async function() {
       if (confirm("確定要登出雲端帳號嗎？（雲端資料皆已安全保存）")) {
+        isSessionValidated = false;
+        try {
+          localStorage.removeItem(DEVICE_SESSION_KEY);
+        } catch (e) {}
         await signOut(auth);
       }
     };
   </script>
 
-  <!-- 核心業務邏輯（含免費版額度限制、Portaly 自動續訂、S-Curve 曲線圖與支援折疊/展開的 Excel 報表匯出） -->
+  <!-- 核心業務邏輯（含免費版額度限制、Portaly 自動續訂、S-Curve 曲線圖與支援內建下拉篩選選單的 Excel 報表匯出） -->
   <script>
     const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v16";
 
@@ -1921,7 +2078,7 @@
       });
     }
 
-    /* ========= 獨立匯出：主要工程項目進度＆施工日誌 Excel（支援階層展開/收合按鈕） ========= */
+    /* ========= 獨立匯出：主要工程項目進度＆施工日誌 Excel（內建下拉式篩選選單 AutoFilter） ========= */
     function exportProgressAndLogExcel() {
       const proj = getCurrentProject();
       const m = calculateMetrics();
@@ -1932,7 +2089,6 @@
       const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
       const totalMajorBudget = majorItems.reduce((sum, w) => sum + (Number(w.budget) || 0), 0);
 
-      // Helper 建立 XML 儲存格
       const cellStr = (val, styleId = "Default", mergeAcross = 0) => {
         const mergeAttr = mergeAcross > 0 ? ' ss:MergeAcross="' + mergeAcross + '"' : '';
         return '<Cell ss:StyleID="' + styleId + '"' + mergeAttr + '><Data ss:Type="String">' + escapeXml(val) + '</Data></Cell>';
@@ -1942,32 +2098,34 @@
         return '<Cell ss:StyleID="' + styleId + '"><Data ss:Type="Number">' + num + '</Data></Cell>';
       };
 
-      // Helper 建立 XML 列（支援 Excel 左側 + / - 階層大綱 OutlineLevel 與預設隱藏 Hidden）
       const makeRow = (cellsXml, options = {}) => {
         let attrs = "";
         if (options.height) attrs += ' ss:Height="' + options.height + '"';
-        if (options.outlineLevel) attrs += ' ss:OutlineLevel="' + options.outlineLevel + '"';
-        if (options.hidden) attrs += ' ss:Hidden="1"';
         return '<Row' + attrs + '>' + cellsXml.join("") + '</Row>';
       };
 
-      let rowsXml = [];
+      // 建立兩個工作表：
+      // 工作表 1：工程進度總表（標頭內建 ▼ 下拉式篩選選單，可直接篩選「層級」、「所屬主要工程」、「進度狀態」）
+      // 工作表 2：施工工作狀況日誌（標頭同樣內建 ▼ 下拉式篩選選單，可直接下拉篩選特定主/次工程與施工日期）
 
-      // 報表標題與全案摘要區
-      rowsXml.push(makeRow([
-        cellStr("【築帳通 CivilCost — 主要工程項目進度與施工日誌報表】（點左側「+」號或左上角「1 / 2」按鈕可展開／收合次要項目）", "TitleStyle", 9)
+      let sheet1Rows = [];
+      // Row 1
+      sheet1Rows.push(makeRow([
+        cellStr("【築帳通 CivilCost — 主要工程與次要子項目進度表】（點擊第 6 列標頭「▼」下拉選單即可篩選特定工程）", "TitleStyle", 10)
       ], { height: 26 }));
 
-      rowsXml.push(makeRow([
+      // Row 2
+      sheet1Rows.push(makeRow([
         cellStr("工程案場名稱", "MetaLabel"),
         cellStr(proj.projectName, "MetaVal", 2),
         cellStr("匯出日期", "MetaLabel"),
         cellStr(getCurrentLocalDate(), "MetaVal"),
         cellStr("核定總工期", "MetaLabel"),
-        cellStr(s.totalDays + " 天", "MetaVal", 3)
+        cellStr(s.totalDays + " 天", "MetaVal", 4)
       ], { height: 20 }));
 
-      rowsXml.push(makeRow([
+      // Row 3
+      sheet1Rows.push(makeRow([
         cellStr("正式開工日期", "MetaLabel"),
         cellStr(s.startDate, "MetaVal"),
         cellStr("最終預計完工日", "MetaLabel"),
@@ -1975,26 +2133,28 @@
         cellStr("今日預計累計進度", "MetaLabel"),
         cellStr(curve.plannedToday + "%", "MetaVal"),
         cellStr("實際總完成度 / 差異", "MetaLabel"),
-        cellStr(m.weightedActual + "% (" + (fmtPct(m.weightedActual - curve.plannedToday) >= 0 ? "+" : "") + fmtPct(m.weightedActual - curve.plannedToday) + "%)", "MetaVal", 2)
+        cellStr(m.weightedActual + "% (" + (fmtPct(m.weightedActual - curve.plannedToday) >= 0 ? "+" : "") + fmtPct(m.weightedActual - curve.plannedToday) + "%)", "MetaVal", 3)
       ], { height: 20 }));
 
+      // Row 4
       if (!proOk) {
-        rowsXml.push(makeRow([
-          cellStr("【免費版體驗提示：次要工程細部進度與期間施工日誌明細需升級 PRO 專業版解鎖完整匯出】", "WarnStyle", 9)
+        sheet1Rows.push(makeRow([
+          cellStr("【免費版體驗提示：次要工程細部進度與期間施工日誌明細需升級 PRO 專業版解鎖完整匯出】", "WarnStyle", 10)
         ], { height: 22 }));
+      } else {
+        sheet1Rows.push(makeRow([
+          cellStr("💡 操作提示：點擊下方表頭右側「▼」下拉箭頭，可只看「主要工程」，或下拉指定單一「所屬主要工程」檢視所有次要子項目。", "TipStyle", 10)
+        ], { height: 20 }));
       }
 
-      // 空一列
-      rowsXml.push(makeRow([], { height: 12 }));
+      // Row 5 (空白分隔)
+      sheet1Rows.push(makeRow([], { height: 10 }));
 
-      // 表一標題與表頭
-      rowsXml.push(makeRow([
-        cellStr("【一、主要工程與次要子項目進度總表】（預設收合次要項目，點擊左側「+」號可展開該工項明細）", "SectionHeader", 9)
-      ], { height: 22 }));
-
-      rowsXml.push(makeRow([
-        cellStr("層級", "TableHeader"),
-        cellStr("工程項目名稱", "TableHeader"),
+      // Row 6 (下拉式篩選表頭列 - 11 欄 C1~C11)
+      sheet1Rows.push(makeRow([
+        cellStr("層級 ▼", "TableHeader"),
+        cellStr("所屬主要工程 ▼", "TableHeader"),
+        cellStr("工程項目名稱 ▼", "TableHeader"),
         cellStr("合約預算(元)", "TableHeader"),
         cellStr("預算權重佔比", "TableHeader"),
         cellStr("計劃開工日", "TableHeader"),
@@ -2002,20 +2162,19 @@
         cellStr("實際開工日", "TableHeader"),
         cellStr("實際完工日", "TableHeader"),
         cellStr("目前完成度", "TableHeader"),
-        cellStr("進度狀態", "TableHeader")
-      ], { height: 22 }));
+        cellStr("進度狀態 ▼", "TableHeader")
+      ], { height: 24 }));
 
       majorItems.forEach(w => {
         const subs = Array.isArray(w.subItems) ? w.subItems : [];
         const hasSubs = proOk && subs.length > 0;
         const weightPct = totalMajorBudget > 0 ? fmtPct((w.budget / totalMajorBudget) * 100) + "%" : "0%";
         const mainSummary = getMainItemScheduleSummary(w);
-        const titleWithSubHint = hasSubs ? (w.name + "  [含 " + subs.length + " 項次要子項目，點左側 + 展開]") : w.name;
 
-        // 主要工程列（OutlineLevel = 0，預設顯示）
-        rowsXml.push(makeRow([
+        sheet1Rows.push(makeRow([
           cellStr("主要工程", "MainRowCenter"),
-          cellStr(titleWithSubHint, "MainRowBold"),
+          cellStr(w.name, "MainRowText"),
+          cellStr(w.name + (hasSubs ? "（共 " + subs.length + " 項子項目）" : ""), "MainRowBold"),
           cellNum(w.budget || 0, "MainRowNum"),
           cellStr(weightPct, "MainRowCenter"),
           cellStr(w.plannedStart || "未設定", "MainRowCenter"),
@@ -2026,13 +2185,13 @@
           cellStr(mainSummary.statusText || "-", "MainRowCenter")
         ], { height: 21 }));
 
-        // 次要子項目列（OutlineLevel = 1 且 Hidden = 1，在 Excel 預設收合，點 + 即可展開）
         if (hasSubs) {
           subs.forEach(sub => {
             const ev = evaluateDateSchedule(sub.plannedStart, sub.plannedEnd, sub.actualStart, sub.actualEnd, sub.actualPct);
-            rowsXml.push(makeRow([
-              cellStr("  ↳ 次要子項目", "SubRowCenter"),
-              cellStr("    " + sub.name, "SubRowText"),
+            sheet1Rows.push(makeRow([
+              cellStr("次要子項目", "SubRowCenter"),
+              cellStr(w.name, "SubRowText"),
+              cellStr("  ↳ " + sub.name, "SubRowText"),
               cellStr("-", "SubRowCenter"),
               cellStr("-", "SubRowCenter"),
               cellStr(sub.plannedStart || "未設定", "SubRowCenter"),
@@ -2041,25 +2200,28 @@
               cellStr(sub.actualEnd || "進行中", "SubRowCenter"),
               cellStr(ev.pct + "%", "SubRowCenter"),
               cellStr(ev.statusText || "-", "SubRowCenter")
-            ], { height: 19, outlineLevel: 1, hidden: true }));
+            ], { height: 20 }));
           });
         }
       });
 
-      // 空一列
-      rowsXml.push(makeRow([], { height: 14 }));
+      const sheet1LastRow = sheet1Rows.length;
 
-      // 表二：施工工作狀況日誌明細
-      rowsXml.push(makeRow([
-        cellStr("【二、施工工作狀況日誌紀錄明細】", "SectionHeader", 9)
-      ], { height: 22 }));
+      // 工作表 2：施工工作狀況日誌（同樣內建表頭下拉式篩選選單）
+      let sheet2Rows = [];
+      sheet2Rows.push(makeRow([
+        cellStr("【築帳通 CivilCost — 施工工作狀況日誌明細】（點擊第 3 列標頭「▼」下拉選單即可篩選工程與日期）", "TitleStyle", 3)
+      ], { height: 26 }));
 
-      rowsXml.push(makeRow([
-        cellStr("所屬主要工程", "TableHeader"),
-        cellStr("次要工程子項目", "TableHeader"),
-        cellStr("施工日期", "TableHeader"),
-        cellStr("施工工作內容紀錄", "TableHeader", 6)
-      ], { height: 22 }));
+      sheet2Rows.push(makeRow([], { height: 10 }));
+
+      // Row 3 表頭列
+      sheet2Rows.push(makeRow([
+        cellStr("所屬主要工程 ▼", "TableHeader"),
+        cellStr("次要工程子項目 ▼", "TableHeader"),
+        cellStr("施工日期 ▼", "TableHeader"),
+        cellStr("施工工作內容紀錄", "TableHeader")
+      ], { height: 24 }));
 
       let logCount = 0;
       if (proOk) {
@@ -2067,28 +2229,29 @@
           (w.subItems || []).forEach(sub => {
             (sub.workLogs || []).forEach(lg => {
               logCount++;
-              rowsXml.push(makeRow([
+              sheet2Rows.push(makeRow([
                 cellStr(w.name, "SubRowText"),
                 cellStr(sub.name, "SubRowText"),
                 cellStr(lg.date || "未填日期", "SubRowCenter"),
-                cellStr(lg.content || "-", "SubRowText", 6)
-              ], { height: 20 }));
+                cellStr(lg.content || "-", "SubRowText")
+              ], { height: 21 }));
             });
           });
         });
       }
 
       if (!proOk) {
-        rowsXml.push(makeRow([
-          cellStr("（免費版未開放匯出次要工程施工日誌明細，請升級 PRO 專業版）", "WarnStyle", 9)
-        ], { height: 20 }));
+        sheet2Rows.push(makeRow([
+          cellStr("（免費版未開放匯出次要工程施工日誌明細，請升級 PRO 專業版）", "WarnStyle", 3)
+        ], { height: 21 }));
       } else if (logCount === 0) {
-        rowsXml.push(makeRow([
-          cellStr("（目前尚未填寫任何施工工作狀況日誌，可點擊「編輯起迄與施工日誌」新增紀錄）", "SubRowCenter", 9)
-        ], { height: 20 }));
+        sheet2Rows.push(makeRow([
+          cellStr("（目前尚未填寫任何施工工作狀況日誌，可點擊「編輯起迄與施工日誌」新增紀錄）", "SubRowCenter", 3)
+        ], { height: 21 }));
       }
 
-      // 組裝 Excel 2003 XML (SpreadsheetML)，設定 SummaryBelow="0" 讓 + 號出現在主要工程列左側
+      const sheet2LastRow = sheet2Rows.length;
+
       const xmlContent =
         '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<?mso-application progid="Excel.Sheet"?>\n' +
@@ -2107,10 +2270,10 @@
         '   <Font ss:FontName="Microsoft JhengHei" ss:Size="12" ss:Bold="1" ss:Color="#0F172A"/>\n' +
         '   <Interior ss:Color="#FDE68A" ss:Pattern="Solid"/>\n' +
         '  </Style>\n' +
-        '  <Style ss:ID="SectionHeader">\n' +
+        '  <Style ss:ID="TipStyle">\n' +
         '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
-        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="11" ss:Bold="1" ss:Color="#0F172A"/>\n' +
-        '   <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="9.5" ss:Bold="1" ss:Color="#0369A1"/>\n' +
+        '   <Interior ss:Color="#F0F9FF" ss:Pattern="Solid"/>\n' +
         '  </Style>\n' +
         '  <Style ss:ID="TableHeader">\n' +
         '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
@@ -2144,10 +2307,21 @@
         '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
         '   </Borders>\n' +
         '  </Style>\n' +
+        '  <Style ss:ID="MainRowText">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Color="#334155"/>\n' +
+        '   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
         '  <Style ss:ID="MainRowBold">\n' +
         '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
         '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>\n' +
-        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>\n' +
         '   <Borders>\n' +
         '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
         '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
@@ -2158,7 +2332,7 @@
         '  <Style ss:ID="MainRowCenter">\n' +
         '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
         '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>\n' +
-        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>\n' +
         '   <Borders>\n' +
         '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
         '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
@@ -2169,7 +2343,7 @@
         '  <Style ss:ID="MainRowBoldCenter">\n' +
         '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
         '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0369A1"/>\n' +
-        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>\n' +
         '   <Borders>\n' +
         '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
         '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
@@ -2180,7 +2354,7 @@
         '  <Style ss:ID="MainRowNum">\n' +
         '   <Alignment ss:Vertical="Center" ss:Horizontal="Right"/>\n' +
         '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>\n' +
-        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>\n' +
         '   <NumberFormat ss:Format="#,##0"/>\n' +
         '   <Borders>\n' +
         '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
@@ -2213,27 +2387,48 @@
         '   <Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/>\n' +
         '  </Style>\n' +
         ' </Styles>\n' +
-        ' <Worksheet ss:Name="工程進度與施工日誌">\n' +
+        ' <Worksheet ss:Name="1.工程進度總表(下拉篩選)">\n' +
         '  <Table>\n' +
         '   <Column ss:Width="95"/>\n' +
-        '   <Column ss:Width="310"/>\n' +
-        '   <Column ss:Width="110"/>\n' +
+        '   <Column ss:Width="230"/>\n' +
+        '   <Column ss:Width="270"/>\n' +
+        '   <Column ss:Width="115"/>\n' +
         '   <Column ss:Width="95"/>\n' +
         '   <Column ss:Width="95"/>\n' +
         '   <Column ss:Width="95"/>\n' +
         '   <Column ss:Width="95"/>\n' +
         '   <Column ss:Width="95"/>\n' +
         '   <Column ss:Width="85"/>\n' +
-        '   <Column ss:Width="115"/>\n' +
-        rowsXml.join("\n") + '\n' +
+        '   <Column ss:Width="120"/>\n' +
+        sheet1Rows.join("\n") + '\n' +
         '  </Table>\n' +
+        '  <AutoFilter x:Range="R6C1:R' + sheet1LastRow + 'C11" xmlns="urn:schemas-microsoft-com:office:excel"></AutoFilter>\n' +
         '  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">\n' +
-        '   <DisplayOutlineSymbols/>\n' +
-        '   <Outline>\n' +
-        '    <SummaryBelow>0</SummaryBelow>\n' +
-        '    <SummaryRight>0</SummaryRight>\n' +
-        '   </Outline>\n' +
         '   <Selected/>\n' +
+        '   <FreezePanes/>\n' +
+        '   <FrozenNoSplit/>\n' +
+        '   <SplitHorizontal>6</SplitHorizontal>\n' +
+        '   <TopRowBottomPane>6</TopRowBottomPane>\n' +
+        '   <ActivePane>2</ActivePane>\n' +
+        '   <ProtectObjects>False</ProtectObjects>\n' +
+        '   <ProtectScenarios>False</ProtectScenarios>\n' +
+        '  </WorksheetOptions>\n' +
+        ' </Worksheet>\n' +
+        ' <Worksheet ss:Name="2.施工日誌明細(下拉篩選)">\n' +
+        '  <Table>\n' +
+        '   <Column ss:Width="240"/>\n' +
+        '   <Column ss:Width="220"/>\n' +
+        '   <Column ss:Width="105"/>\n' +
+        '   <Column ss:Width="450"/>\n' +
+        sheet2Rows.join("\n") + '\n' +
+        '  </Table>\n' +
+        '  <AutoFilter x:Range="R3C1:R' + sheet2LastRow + 'C4" xmlns="urn:schemas-microsoft-com:office:excel"></AutoFilter>\n' +
+        '  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">\n' +
+        '   <FreezePanes/>\n' +
+        '   <FrozenNoSplit/>\n' +
+        '   <SplitHorizontal>3</SplitHorizontal>\n' +
+        '   <TopRowBottomPane>3</TopRowBottomPane>\n' +
+        '   <ActivePane>2</ActivePane>\n' +
         '   <ProtectObjects>False</ProtectObjects>\n' +
         '   <ProtectScenarios>False</ProtectScenarios>\n' +
         '  </WorksheetOptions>\n' +
