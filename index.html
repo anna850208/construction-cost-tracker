@@ -959,7 +959,7 @@
     </div>
   </div>
 
-  <!-- Firebase SDK 與單一裝置登入控制（Single-Device Session Enforcement） -->
+  <!-- Firebase SDK 與單一裝置登入控制（最新裝置搶佔主控權 + 自動踢除舊裝置） -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -997,6 +997,7 @@
 
     const DEVICE_SESSION_KEY = "civilcost_device_session_id";
     let isSessionValidated = false;
+    let isClaimingSession = false;
 
     function generateNewSessionId() {
       const rand = Math.random().toString(36).substring(2, 12);
@@ -1056,6 +1057,7 @@
 
     async function forceKickOutCurrentDevice() {
       isSessionValidated = false;
+      isClaimingSession = false;
       if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
@@ -1101,6 +1103,7 @@
 
         try {
           const snap = await getDoc(docRef);
+
           if (!snap.exists()) {
             await setDoc(docRef, {
               ...window.workspaceState,
@@ -1110,18 +1113,25 @@
               updatedAt: new Date().toISOString()
             });
             isSessionValidated = true;
+            isClaimingSession = false;
+          } else if (isClaimingSession) {
+            await setDoc(docRef, {
+              activeSessionId: mySessionId,
+              sessionUpdatedAt: new Date().toISOString(),
+              userEmail: user.email || ""
+            }, { merge: true });
+            isSessionValidated = true;
+            isClaimingSession = false;
           } else {
             const existingData = snap.data();
-            if (!existingData.activeSessionId) {
-              await setDoc(docRef, {
-                ...existingData,
-                activeSessionId: mySessionId,
-                sessionUpdatedAt: new Date().toISOString(),
-                userEmail: user.email || "",
-                updatedAt: new Date().toISOString()
-              }, { merge: true });
-              isSessionValidated = true;
-            } else if (existingData.activeSessionId === mySessionId) {
+            if (!existingData.activeSessionId || existingData.activeSessionId === mySessionId) {
+              if (!existingData.activeSessionId) {
+                await setDoc(docRef, {
+                  activeSessionId: mySessionId,
+                  sessionUpdatedAt: new Date().toISOString(),
+                  userEmail: user.email || ""
+                }, { merge: true });
+              }
               isSessionValidated = true;
             } else {
               await forceKickOutCurrentDevice();
@@ -1130,7 +1140,7 @@
           }
 
           unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
-            if (!docSnap.exists()) return;
+            if (!docSnap.exists() || isClaimingSession) return;
             const cloudData = docSnap.data();
             const currentLocalSess = getLocalSessionId();
 
@@ -1148,10 +1158,12 @@
           });
         } catch (err) {
           console.error("雲端初始化錯誤:", err);
+          isClaimingSession = false;
           updateSyncBadge("error", "⚠️ 無法讀取雲端");
         }
       } else {
         isSessionValidated = false;
+        isClaimingSession = false;
         openBtn.classList.remove("hidden");
         userBar.classList.add("hidden");
         userBar.classList.remove("flex");
@@ -1160,33 +1172,9 @@
       }
     });
 
-    async function claimSingleDeviceSession(user) {
-      if (!user) return;
-      const newSessionId = generateNewSessionId();
-      const docRef = doc(db, "users", user.uid, "workspace", "main_workspace");
-      const snap = await getDoc(docRef);
-
-      if (snap.exists()) {
-        await setDoc(docRef, {
-          activeSessionId: newSessionId,
-          sessionUpdatedAt: new Date().toISOString(),
-          userEmail: user.email || ""
-        }, { merge: true });
-      } else {
-        await setDoc(docRef, {
-          ...window.workspaceState,
-          activeSessionId: newSessionId,
-          sessionUpdatedAt: new Date().toISOString(),
-          userEmail: user.email || "",
-          updatedAt: new Date().toISOString()
-        });
-      }
-      isSessionValidated = true;
-    }
-
     window.syncToCloud = async function(wsData) {
       const user = window.currentFirebaseUser;
-      if (!user || !isSessionValidated) return;
+      if (!user || !isSessionValidated || isClaimingSession) return;
 
       const mySessionId = getLocalSessionId();
       updateSyncBadge("syncing", "🔄 儲存至雲端...");
@@ -1258,12 +1246,13 @@
 
     window.handleGoogleLogin = async function() {
       document.getElementById("authErrorMsg").classList.add("hidden");
+      isClaimingSession = true;
+      generateNewSessionId();
       try {
-        generateNewSessionId();
-        const cred = await signInWithPopup(auth, googleProvider);
-        await claimSingleDeviceSession(cred.user);
+        await signInWithPopup(auth, googleProvider);
         window.closeAuthModal();
       } catch (err) {
+        isClaimingSession = false;
         console.error(err);
         showAuthError(translateFirebaseError(err.code));
       }
@@ -1275,17 +1264,17 @@
       const pwd = document.getElementById("authPassword").value;
       document.getElementById("authErrorMsg").classList.add("hidden");
 
+      isClaimingSession = true;
+      generateNewSessionId();
       try {
-        generateNewSessionId();
-        let cred;
         if (authMode === "register") {
-          cred = await createUserWithEmailAndPassword(auth, email, pwd);
+          await createUserWithEmailAndPassword(auth, email, pwd);
         } else {
-          cred = await signInWithEmailAndPassword(auth, email, pwd);
+          await signInWithEmailAndPassword(auth, email, pwd);
         }
-        await claimSingleDeviceSession(cred.user);
         window.closeAuthModal();
       } catch (err) {
+        isClaimingSession = false;
         console.error(err);
         showAuthError(translateFirebaseError(err.code));
       }
@@ -1308,6 +1297,7 @@
     window.handleLogout = async function() {
       if (confirm("確定要登出雲端帳號嗎？（雲端資料皆已安全保存）")) {
         isSessionValidated = false;
+        isClaimingSession = false;
         try {
           localStorage.removeItem(DEVICE_SESSION_KEY);
         } catch (e) {}
@@ -3718,7 +3708,6 @@
       const targetIdx = sIdx + direction;
       if (targetIdx < 0 || targetIdx >= w.subItems.length) return;
 
-      // 移動前先把畫面上尚未失焦的日期與百分比同步回 tempProgressWbsList，避免遺失
       const mainPlanS = document.getElementById("mainPlanStart_" + wIdx);
       if (mainPlanS) {
         w.plannedStart = mainPlanS.value;
