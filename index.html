@@ -273,7 +273,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div>
             <h2 class="font-bold text-sm text-slate-800">主要工程項目進度（起迄時間、完成度 % 與施工日誌）</h2>
-            <p class="text-[11px] text-slate-400">匯出正式 .xlsx 檔案，開啟直接顯示左側「+ / -」按鈕可單鍵展開或收合次要項目</p>
+            <p class="text-[11px] text-slate-400">次要項目可自由上下調整順序（方便臨時安插工項），匯出 .xlsx 可單鍵展開或收合</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" id="exportProgressCsvBtn" onclick="exportProgressAndLogExcel()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1.5 rounded-lg font-bold transition flex items-center gap-1">
@@ -283,7 +283,7 @@
               + 新增項目
             </button>
             <button type="button" onclick="openProgressModal()" class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg font-semibold shadow-xs transition">
-              📊 編輯起迄與施工日誌
+              📊 編輯起迄、順序與施工日誌
             </button>
           </div>
         </div>
@@ -692,13 +692,13 @@
     </div>
   </div>
 
-  <!-- 視窗 A：設定合約金額、主要工程（含次要子項目）與非主要項目 -->
+  <!-- 視窗 A：設定合約金額、主要工程（含次要子項目與上下排序）與非主要項目 -->
   <div id="budgetModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-lg font-bold text-slate-900">合約金額與主/次要工程項目設定</h3>
-          <p class="text-xs text-slate-500 mt-0.5">每個主要工程底下可新增多筆「次要工程子項目（如 1.1 土方開挖）」</p>
+          <p class="text-xs text-slate-500 mt-0.5">次要工程子項目可隨時用「▲ / ▼」按鈕調整上下順序，方便臨時安插工項</p>
         </div>
         <button type="button" onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
@@ -723,7 +723,7 @@
         <div class="pt-3 border-t border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-sky-800">
-              🏗️ 主要工程項目與次要子項目（列入進度條、起迄時間與完成度%）
+              🏗️ 主要工程項目與次要子項目（可用 ▲▼ 調整次要項目順序）
             </label>
             <span id="majorBudgetTotalHint" class="text-[11px] font-semibold text-sky-700"></span>
           </div>
@@ -779,13 +779,13 @@
     </div>
   </div>
 
-  <!-- 視窗 B：開會進度、起迄時間、完成度（%）與施工日誌編輯表 -->
+  <!-- 視窗 B：開會進度、起迄時間、完成度（%）與施工日誌編輯表（支援次要項目上下排序） -->
   <div id="progressModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">開會進度、起迄時間與施工工作狀況編輯表</h3>
-          <p class="text-xs text-slate-500 mt-0.5">可在每個次要小項目下方新增／修改施工日期與工作內容，記錄該期間實際施工狀況</p>
+          <h3 class="text-lg font-bold text-slate-900">開會進度、起迄時間、工項排序與施工日誌編輯表</h3>
+          <p class="text-xs text-slate-500 mt-0.5">可使用次要項目右上角的「▲ / ▼」調整工項順序，或在下方記錄期間實際施工狀況</p>
         </div>
         <button type="button" onclick="closeProgressModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
@@ -795,7 +795,7 @@
 
         <div class="pt-3 flex gap-2 border-t border-slate-100">
           <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
-            確認儲存進度、起迄時間與施工日誌
+            確認儲存進度、順序與施工日誌
           </button>
           <button type="button" onclick="closeProgressModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-xl text-sm">
             取消
@@ -906,8 +906,8 @@
             <span>未開放 ➔ <strong class="text-emerald-700">完整開放</strong></span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-600">次要工程與施工日誌</span>
-            <span>僅總進度 ➔ <strong class="text-emerald-700">完整展開編輯</strong></span>
+            <span class="text-slate-600">次要工程排序與施工日誌</span>
+            <span>僅總進度 ➔ <strong class="text-emerald-700">完整展開排序與編輯</strong></span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-600">CSV / Excel (.xlsx) 報表匯出</span>
@@ -1316,7 +1316,7 @@
     };
   </script>
 
-  <!-- 核心業務邏輯（含 ExcelJS 原生 .xlsx 左側單鍵 + / - 收合大綱報表匯出） -->
+  <!-- 核心業務邏輯（含次要項目自行上下調整順序、ExcelJS 原生 .xlsx 左側單鍵 + / - 收合） -->
   <script>
     const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v16";
 
@@ -2117,7 +2117,6 @@
         { width: 18 }  // J: 進度狀態
       ];
 
-      // Row 1: 標題列
       ws1.mergeCells("A1:J1");
       const r1 = ws1.getRow(1);
       r1.height = 28;
@@ -2127,7 +2126,6 @@
       c1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDE68A" } };
       c1.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
-      // Row 2: 案場資訊
       ws1.mergeCells("B2:D2");
       ws1.mergeCells("H2:J2");
       const r2 = ws1.getRow(2);
@@ -2149,7 +2147,6 @@
       setMetaPair(ws1.getCell("G2"), ws1.getCell("H2"), "核定總工期", s.totalDays + " 天");
       ["C2", "D2", "I2", "J2"].forEach(addr => { ws1.getCell(addr).border = borderThin; });
 
-      // Row 3: 工期與總進度
       ws1.mergeCells("H3:J3");
       const r3 = ws1.getRow(3);
       r3.height = 21;
@@ -2160,7 +2157,6 @@
       setMetaPair(ws1.getCell("G3"), ws1.getCell("H3"), "實際總完成度", m.weightedActual + "%（" + (diffPct >= 0 ? "+" : "") + diffPct + "%）");
       ["I3", "J3"].forEach(addr => { ws1.getCell(addr).border = borderThin; });
 
-      // Row 4: 操作提示或免費版提示
       ws1.mergeCells("A4:J4");
       const r4 = ws1.getRow(4);
       r4.height = 22;
@@ -2176,10 +2172,8 @@
       }
       c4.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
-      // Row 5: 空白分隔
       ws1.getRow(5).height = 10;
 
-      // Row 6: 表格標頭
       const r6 = ws1.getRow(6);
       r6.height = 25;
       const headers1 = [
@@ -2203,7 +2197,6 @@
         cell.border = borderThin;
       });
 
-      // 填入主要工程與次要子項目（次要子項目設 outlineLevel = 1 並預設 hidden = true，讓左側直接出現 + 號）
       majorItems.forEach(w => {
         const subs = Array.isArray(w.subItems) ? w.subItems : [];
         const hasSubs = proOk && subs.length > 0;
@@ -2260,7 +2253,6 @@
               ev.statusText || "-"
             ]);
             subRow.height = 20;
-            // 設定大綱層級為 1，並預設收合隱藏，Excel 左側邊欄會直接出現「+」號
             subRow.outlineLevel = 1;
             subRow.hidden = true;
 
@@ -2283,10 +2275,10 @@
       });
 
       ws2.columns = [
-        { width: 34 }, // A: 所屬主要工程
-        { width: 28 }, // B: 次要工程子項目
-        { width: 15 }, // C: 施工日期
-        { width: 62 }  // D: 施工工作內容紀錄
+        { width: 34 },
+        { width: 28 },
+        { width: 15 },
+        { width: 62 }
       ];
 
       ws2.mergeCells("A1:D1");
@@ -2353,7 +2345,6 @@
         emptyRow.getCell(1).alignment = { vertical: "middle", horizontal: "center" };
       }
 
-      // 產生標準原生 .xlsx 檔案下載
       try {
         const buffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([buffer], {
@@ -3549,13 +3540,19 @@
         if (w.isMajor) {
           majorSum += Number(w.budget) || 0;
           const subs = w.subItems || [];
-          const subRowsHtml = subs.map((sub, sIdx) =>
-            '<div class="flex items-center gap-1.5 pl-4">' +
+          const subRowsHtml = subs.map((sub, sIdx) => {
+            const isFirst = sIdx === 0;
+            const isLast = sIdx === subs.length - 1;
+            return '<div class="flex items-center gap-1.5 pl-4">' +
               '<span class="text-slate-400 text-xs">↳</span>' +
               '<input type="text" value="' + escapeHtmlAttr(sub.name) + '" onchange="updateTempSubItem(' + idx + ', ' + sIdx + ', this.value)" placeholder="次要項目名稱" class="flex-1 border border-slate-200 rounded px-2 py-1 text-[11px] bg-white">' +
-              '<button type="button" onclick="removeTempSubItem(' + idx + ', ' + sIdx + ')" class="text-[11px] text-rose-400 hover:text-rose-600 px-1">✕</button>' +
-            '</div>'
-          ).join("");
+              '<div class="flex items-center gap-0.5 shrink-0">' +
+                '<button type="button" ' + (isFirst ? 'disabled' : '') + ' onclick="moveTempSubItem(' + idx + ', ' + sIdx + ', -1)" title="往上移一格" class="text-[11px] px-1.5 py-0.5 rounded border ' + (isFirst ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-700 bg-white hover:bg-amber-50 border-slate-200') + '">▲</button>' +
+                '<button type="button" ' + (isLast ? 'disabled' : '') + ' onclick="moveTempSubItem(' + idx + ', ' + sIdx + ', 1)" title="往下移一格" class="text-[11px] px-1.5 py-0.5 rounded border ' + (isLast ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-700 bg-white hover:bg-amber-50 border-slate-200') + '">▼</button>' +
+                '<button type="button" onclick="removeTempSubItem(' + idx + ', ' + sIdx + ')" title="刪除此子項目" class="text-[11px] text-rose-400 hover:text-rose-600 px-1.5 py-0.5">✕</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
 
           majorHtml +=
             '<div class="bg-slate-50 p-2 rounded-lg border border-slate-200 space-y-1.5">' +
@@ -3632,6 +3629,17 @@
       tempWbsList[parentIdx].subItems[subIdx].name = val.trim();
     }
 
+    function moveTempSubItem(parentIdx, subIdx, direction) {
+      const subs = tempWbsList[parentIdx] && tempWbsList[parentIdx].subItems;
+      if (!subs) return;
+      const targetIdx = subIdx + direction;
+      if (targetIdx < 0 || targetIdx >= subs.length) return;
+      const temp = subs[subIdx];
+      subs[subIdx] = subs[targetIdx];
+      subs[targetIdx] = temp;
+      renderTempWbsRows();
+    }
+
     function removeTempSubItem(parentIdx, subIdx) {
       tempWbsList[parentIdx].subItems.splice(subIdx, 1);
       renderTempWbsRows();
@@ -3694,7 +3702,7 @@
       renderAll();
     }
 
-    /* ========= 開會進度、起迄時間與小項目施工日誌編輯表 ========= */
+    /* ========= 開會進度、起迄時間、工項順序與施工日誌編輯表 ========= */
     function openProgressModal() {
       const proj = getCurrentProject();
       tempProgressWbsList = JSON.parse(JSON.stringify(proj.wbsBudgets));
@@ -3702,6 +3710,41 @@
 
       document.getElementById("progressModal").classList.remove("hidden");
       document.getElementById("progressModal").classList.add("flex");
+    }
+
+    function moveProgressSubItem(wIdx, sIdx, direction) {
+      const w = tempProgressWbsList[wIdx];
+      if (!w || !Array.isArray(w.subItems)) return;
+      const targetIdx = sIdx + direction;
+      if (targetIdx < 0 || targetIdx >= w.subItems.length) return;
+
+      // 移動前先把畫面上尚未失焦的日期與百分比同步回 tempProgressWbsList，避免遺失
+      const mainPlanS = document.getElementById("mainPlanStart_" + wIdx);
+      if (mainPlanS) {
+        w.plannedStart = mainPlanS.value;
+        w.plannedEnd = document.getElementById("mainPlanEnd_" + wIdx).value;
+        w.actualStart = document.getElementById("mainActStart_" + wIdx).value;
+        w.actualEnd = document.getElementById("mainActEnd_" + wIdx).value;
+      }
+
+      w.subItems.forEach((sub, i) => {
+        const pS = document.getElementById("subPlanStart_" + wIdx + "_" + i);
+        const pE = document.getElementById("subPlanEnd_" + wIdx + "_" + i);
+        const aS = document.getElementById("subActStart_" + wIdx + "_" + i);
+        const aE = document.getElementById("subActEnd_" + wIdx + "_" + i);
+        const pctEl = document.getElementById("subActPct_" + wIdx + "_" + i);
+        if (pS) sub.plannedStart = pS.value;
+        if (pE) sub.plannedEnd = pE.value;
+        if (aS) sub.actualStart = aS.value;
+        if (aE) sub.actualEnd = aE.value;
+        if (pctEl) sub.actualPct = fmtPct(Math.min(100, Math.max(0, parseFloat(pctEl.value) || 0)));
+      });
+
+      const temp = w.subItems[sIdx];
+      w.subItems[sIdx] = w.subItems[targetIdx];
+      w.subItems[targetIdx] = temp;
+
+      renderProgressModalBody();
     }
 
     function renderProgressModalBody() {
@@ -3724,12 +3767,14 @@
           subHtml =
             '<div class="ml-3 p-2.5 bg-amber-50/80 border border-amber-200 rounded-lg flex items-center justify-between gap-2 text-xs">' +
               '<span class="text-amber-900">🔒 此工項包含 <strong>' + subs.length + '</strong> 個次要小項目與期間施工日誌（PRO 專屬功能）</span>' +
-              '<button type="button" onclick="closeProgressModal(); openUpgradeModal(\'次要工程細部進度與施工工作狀況日誌\')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-2.5 py-1 rounded-md text-[11px] shrink-0">升級解鎖</button>' +
+              '<button type="button" onclick="closeProgressModal(); openUpgradeModal(\'次要工程細部進度、排序與施工工作狀況日誌\')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-2.5 py-1 rounded-md text-[11px] shrink-0">升級解鎖</button>' +
             '</div>';
         } else {
           subHtml = subs.map((sub, sIdx) => {
             const ev = evaluateDateSchedule(sub.plannedStart, sub.plannedEnd, sub.actualStart, sub.actualEnd, sub.actualPct);
             const logs = Array.isArray(sub.workLogs) ? sub.workLogs : [];
+            const isFirst = sIdx === 0;
+            const isLast = sIdx === subs.length - 1;
 
             const logRowsHtml = logs.map((lg, lIdx) =>
               '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200">' +
@@ -3741,7 +3786,13 @@
 
             return '<div class="bg-white p-3 rounded-lg border border-slate-200 ml-3 space-y-2.5">' +
               '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                '<span class="text-xs font-bold text-slate-800">↳ ' + sub.name + '</span>' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="text-xs font-bold text-slate-800">↳ ' + sub.name + '</span>' +
+                  '<div class="inline-flex items-center gap-0.5 ml-1">' +
+                    '<button type="button" ' + (isFirst ? 'disabled' : '') + ' onclick="moveProgressSubItem(' + idx + ', ' + sIdx + ', -1)" title="將此工項往上移動" class="text-[10px] px-1.5 py-0.5 rounded border ' + (isFirst ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 bg-slate-50 hover:bg-amber-100 hover:text-amber-900 border-slate-200 font-bold') + '">▲ 上移</button>' +
+                    '<button type="button" ' + (isLast ? 'disabled' : '') + ' onclick="moveProgressSubItem(' + idx + ', ' + sIdx + ', 1)" title="將此工項往下移動" class="text-[10px] px-1.5 py-0.5 rounded border ' + (isLast ? 'text-slate-300 border-slate-100 cursor-not-allowed' : 'text-slate-600 bg-slate-50 hover:bg-amber-100 hover:text-amber-900 border-slate-200 font-bold') + '">▼ 下移</button>' +
+                  '</div>' +
+                '</div>' +
                 '<div class="flex items-center gap-2 text-[11px] flex-wrap">' +
                   '<label class="text-sky-700 font-bold">完成度% ' +
                     '<input type="number" id="subActPct_' + idx + '_' + sIdx + '" value="' + ev.pct + '" min="0" max="100" step="0.01" oninput="onSubPctManualChange(' + idx + ', ' + sIdx + ', this.value)" class="w-16 border border-sky-400 rounded px-1.5 py-0.5 text-center">' +
