@@ -252,11 +252,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div>
             <h2 class="font-bold text-sm text-slate-800">主要工程項目進度（起迄時間、完成度 % 與施工日誌）</h2>
-            <p class="text-[11px] text-slate-400">展開次要項目可檢視各期間施工工作內容紀錄；可獨立匯出進度與施工日誌 CSV</p>
+            <p class="text-[11px] text-slate-400">匯出 Excel 預設收合次要項目，開啟檔案點左側「+」號即可展開檢視明細</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" id="exportProgressCsvBtn" onclick="exportProgressAndLogCSV()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1.5 rounded-lg font-bold transition flex items-center gap-1">
-              📥 匯出進度與施工日誌 CSV
+            <button type="button" id="exportProgressCsvBtn" onclick="exportProgressAndLogExcel()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1.5 rounded-lg font-bold transition flex items-center gap-1">
+              📥 匯出進度與施工日誌 Excel
             </button>
             <button type="button" onclick="openBudgetModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-semibold transition">
               + 新增項目
@@ -889,7 +889,7 @@
             <span>僅總進度 ➔ <strong class="text-emerald-700">完整展開編輯</strong></span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-600">CSV 報表匯出</span>
+            <span class="text-slate-600">CSV / Excel 報表匯出</span>
             <span>限前 10 筆 ➔ <strong class="text-emerald-700">完整匯出全部</strong></span>
           </div>
         </div>
@@ -919,7 +919,7 @@
           <span class="text-2xl">🎉</span>
           <h3 class="text-base font-bold text-emerald-900">您目前已是 築帳通 PRO 訂閱會員</h3>
           <p id="proActiveExpireInfo" class="text-xs text-emerald-800 font-semibold">訂閱狀態：有效中（每月自動續訂）</p>
-          <p class="text-[11px] text-emerald-700">已解鎖無限案場、無限筆進料記帳、送貨單拍照 ZIP 下載與完整 CSV 匯出</p>
+          <p class="text-[11px] text-emerald-700">已解鎖無限案場、無限筆進料記帳、送貨單拍照 ZIP 下載與完整報表匯出</p>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
@@ -1166,7 +1166,7 @@
     };
   </script>
 
-  <!-- 核心業務邏輯（含免費版額度限制、Portaly 自動續訂、S-Curve 曲線圖與進度施工日誌 CSV 匯出） -->
+  <!-- 核心業務邏輯（含免費版額度限制、Portaly 自動續訂、S-Curve 曲線圖與支援折疊/展開的 Excel 報表匯出） -->
   <script>
     const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v16";
 
@@ -1225,6 +1225,15 @@
         .replace(/"/g, "&quot;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+    }
+
+    function escapeXml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
     }
 
     function compressImageFile(file) {
@@ -1699,7 +1708,6 @@
       const msDay = 86400000;
       const totalSpanDays = Math.max(1, Math.round((maxDt - minDt) / msDay));
 
-      // 生成約 10~14 個均勻時間刻度，並強制包含今日節點
       const stepDays = Math.max(1, Math.ceil(totalSpanDays / 12));
       const dateMap = new Map();
 
@@ -1722,7 +1730,6 @@
 
       const ticks = Array.from(dateMap.values()).sort((a, b) => a - b);
 
-      // 計算指定日期的「預計累計進度 %」
       const calcPlannedPctAt = (targetDt) => {
         if (majorItems.length === 0) return 0;
         let weightedSum = 0;
@@ -1748,7 +1755,6 @@
         return fmtPct(weightedSum);
       };
 
-      // 計算指定日期的「實際累計進度 %」（今日之後若尚未發生則回傳 null 讓實線停在今日）
       const calcActualPctAt = (targetDt) => {
         if (targetDt > todayDt) return null;
         if (majorItems.length === 0) return 0;
@@ -1915,68 +1921,145 @@
       });
     }
 
-    /* ========= 獨立匯出：主要工程項目進度＆施工日誌 CSV ========= */
-    function exportProgressAndLogCSV() {
+    /* ========= 獨立匯出：主要工程項目進度＆施工日誌 Excel（支援階層展開/收合按鈕） ========= */
+    function exportProgressAndLogExcel() {
       const proj = getCurrentProject();
       const m = calculateMetrics();
       const s = computeScheduleInfo(proj.startDate, proj.baseEndDate, proj.extraDays);
       const curve = computeSCurveSeries(proj, s);
       const proOk = isProActive();
 
-      const esc = (str) => '"' + String(str ?? "").replace(/"/g, '""') + '"';
       const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
       const totalMajorBudget = majorItems.reduce((sum, w) => sum + (Number(w.budget) || 0), 0);
 
-      let csv = "\uFEFF";
-      csv += "【築帳通 CivilCost — 主要工程項目進度與施工日誌報表】,,,,,,,\n";
-      csv += "工程案場名稱," + esc(proj.projectName) + ",匯出日期," + esc(getCurrentLocalDate()) + ",,,,\n";
-      csv += "正式開工日期," + esc(s.startDate) + ",最終預計完工日," + esc(s.finalEndDate) + ",核定總工期," + s.totalDays + " 天,,\n";
-      csv += "今日預計累計進度," + curve.plannedToday + "%,主要工程實際總完成度," + m.weightedActual + "%,進度差異," + fmtPct(m.weightedActual - curve.plannedToday) + "%,,\n\n";
+      // Helper 建立 XML 儲存格
+      const cellStr = (val, styleId = "Default", mergeAcross = 0) => {
+        const mergeAttr = mergeAcross > 0 ? ' ss:MergeAcross="' + mergeAcross + '"' : '';
+        return '<Cell ss:StyleID="' + styleId + '"' + mergeAttr + '><Data ss:Type="String">' + escapeXml(val) + '</Data></Cell>';
+      };
+      const cellNum = (val, styleId = "NumCell") => {
+        const num = Number(val) || 0;
+        return '<Cell ss:StyleID="' + styleId + '"><Data ss:Type="Number">' + num + '</Data></Cell>';
+      };
+
+      // Helper 建立 XML 列（支援 Excel 左側 + / - 階層大綱 OutlineLevel 與預設隱藏 Hidden）
+      const makeRow = (cellsXml, options = {}) => {
+        let attrs = "";
+        if (options.height) attrs += ' ss:Height="' + options.height + '"';
+        if (options.outlineLevel) attrs += ' ss:OutlineLevel="' + options.outlineLevel + '"';
+        if (options.hidden) attrs += ' ss:Hidden="1"';
+        return '<Row' + attrs + '>' + cellsXml.join("") + '</Row>';
+      };
+
+      let rowsXml = [];
+
+      // 報表標題與全案摘要區
+      rowsXml.push(makeRow([
+        cellStr("【築帳通 CivilCost — 主要工程項目進度與施工日誌報表】（點左側「+」號或左上角「1 / 2」按鈕可展開／收合次要項目）", "TitleStyle", 9)
+      ], { height: 26 }));
+
+      rowsXml.push(makeRow([
+        cellStr("工程案場名稱", "MetaLabel"),
+        cellStr(proj.projectName, "MetaVal", 2),
+        cellStr("匯出日期", "MetaLabel"),
+        cellStr(getCurrentLocalDate(), "MetaVal"),
+        cellStr("核定總工期", "MetaLabel"),
+        cellStr(s.totalDays + " 天", "MetaVal", 3)
+      ], { height: 20 }));
+
+      rowsXml.push(makeRow([
+        cellStr("正式開工日期", "MetaLabel"),
+        cellStr(s.startDate, "MetaVal"),
+        cellStr("最終預計完工日", "MetaLabel"),
+        cellStr(s.finalEndDate, "MetaVal"),
+        cellStr("今日預計累計進度", "MetaLabel"),
+        cellStr(curve.plannedToday + "%", "MetaVal"),
+        cellStr("實際總完成度 / 差異", "MetaLabel"),
+        cellStr(m.weightedActual + "% (" + (fmtPct(m.weightedActual - curve.plannedToday) >= 0 ? "+" : "") + fmtPct(m.weightedActual - curve.plannedToday) + "%)", "MetaVal", 2)
+      ], { height: 20 }));
 
       if (!proOk) {
-        csv += "【免費版體驗提示：次要工程細部進度與期間施工日誌明細需升級 PRO 專業版解鎖完整匯出】,,,,,,,\n\n";
+        rowsXml.push(makeRow([
+          cellStr("【免費版體驗提示：次要工程細部進度與期間施工日誌明細需升級 PRO 專業版解鎖完整匯出】", "WarnStyle", 9)
+        ], { height: 22 }));
       }
 
-      csv += "【一、主要工程與次要子項目進度總表】,,,,,,,\n";
-      csv += "層級,工程項目名稱,合約預算(元),預算權重佔比,計劃開工日,計劃完工日,實際開工日,實際完工日,目前完成度,進度狀態\n";
+      // 空一列
+      rowsXml.push(makeRow([], { height: 12 }));
+
+      // 表一標題與表頭
+      rowsXml.push(makeRow([
+        cellStr("【一、主要工程與次要子項目進度總表】（預設收合次要項目，點擊左側「+」號可展開該工項明細）", "SectionHeader", 9)
+      ], { height: 22 }));
+
+      rowsXml.push(makeRow([
+        cellStr("層級", "TableHeader"),
+        cellStr("工程項目名稱", "TableHeader"),
+        cellStr("合約預算(元)", "TableHeader"),
+        cellStr("預算權重佔比", "TableHeader"),
+        cellStr("計劃開工日", "TableHeader"),
+        cellStr("計劃完工日", "TableHeader"),
+        cellStr("實際開工日", "TableHeader"),
+        cellStr("實際完工日", "TableHeader"),
+        cellStr("目前完成度", "TableHeader"),
+        cellStr("進度狀態", "TableHeader")
+      ], { height: 22 }));
 
       majorItems.forEach(w => {
+        const subs = Array.isArray(w.subItems) ? w.subItems : [];
+        const hasSubs = proOk && subs.length > 0;
         const weightPct = totalMajorBudget > 0 ? fmtPct((w.budget / totalMajorBudget) * 100) + "%" : "0%";
         const mainSummary = getMainItemScheduleSummary(w);
-        csv += [
-          esc("主要工程"),
-          esc(w.name),
-          w.budget || 0,
-          esc(weightPct),
-          esc(w.plannedStart || "未設定"),
-          esc(w.plannedEnd || "未設定"),
-          esc(w.actualStart || "未設定"),
-          esc(w.actualEnd || "進行中"),
-          esc(fmtPct(w.actualPct) + "%"),
-          esc(mainSummary.statusText || "-")
-        ].join(",") + "\n";
+        const titleWithSubHint = hasSubs ? (w.name + "  [含 " + subs.length + " 項次要子項目，點左側 + 展開]") : w.name;
 
-        if (proOk && Array.isArray(w.subItems)) {
-          w.subItems.forEach(sub => {
+        // 主要工程列（OutlineLevel = 0，預設顯示）
+        rowsXml.push(makeRow([
+          cellStr("主要工程", "MainRowCenter"),
+          cellStr(titleWithSubHint, "MainRowBold"),
+          cellNum(w.budget || 0, "MainRowNum"),
+          cellStr(weightPct, "MainRowCenter"),
+          cellStr(w.plannedStart || "未設定", "MainRowCenter"),
+          cellStr(w.plannedEnd || "未設定", "MainRowCenter"),
+          cellStr(w.actualStart || "未設定", "MainRowCenter"),
+          cellStr(w.actualEnd || "進行中", "MainRowCenter"),
+          cellStr(fmtPct(w.actualPct) + "%", "MainRowBoldCenter"),
+          cellStr(mainSummary.statusText || "-", "MainRowCenter")
+        ], { height: 21 }));
+
+        // 次要子項目列（OutlineLevel = 1 且 Hidden = 1，在 Excel 預設收合，點 + 即可展開）
+        if (hasSubs) {
+          subs.forEach(sub => {
             const ev = evaluateDateSchedule(sub.plannedStart, sub.plannedEnd, sub.actualStart, sub.actualEnd, sub.actualPct);
-            csv += [
-              esc("  ↳ 次要子項目"),
-              esc(sub.name),
-              esc("-"),
-              esc("-"),
-              esc(sub.plannedStart || "未設定"),
-              esc(sub.plannedEnd || "未設定"),
-              esc(sub.actualStart || "未設定"),
-              esc(sub.actualEnd || "進行中"),
-              esc(ev.pct + "%"),
-              esc(ev.statusText || "-")
-            ].join(",") + "\n";
+            rowsXml.push(makeRow([
+              cellStr("  ↳ 次要子項目", "SubRowCenter"),
+              cellStr("    " + sub.name, "SubRowText"),
+              cellStr("-", "SubRowCenter"),
+              cellStr("-", "SubRowCenter"),
+              cellStr(sub.plannedStart || "未設定", "SubRowCenter"),
+              cellStr(sub.plannedEnd || "未設定", "SubRowCenter"),
+              cellStr(sub.actualStart || "未設定", "SubRowCenter"),
+              cellStr(sub.actualEnd || "進行中", "SubRowCenter"),
+              cellStr(ev.pct + "%", "SubRowCenter"),
+              cellStr(ev.statusText || "-", "SubRowCenter")
+            ], { height: 19, outlineLevel: 1, hidden: true }));
           });
         }
       });
 
-      csv += "\n【二、施工工作狀況日誌紀錄明細】,,,,,,,,,\n";
-      csv += "所屬主要工程,次要工程子項目,施工日期,施工工作內容紀錄,,,,,,\n";
+      // 空一列
+      rowsXml.push(makeRow([], { height: 14 }));
+
+      // 表二：施工工作狀況日誌明細
+      rowsXml.push(makeRow([
+        cellStr("【二、施工工作狀況日誌紀錄明細】", "SectionHeader", 9)
+      ], { height: 22 }));
+
+      rowsXml.push(makeRow([
+        cellStr("所屬主要工程", "TableHeader"),
+        cellStr("次要工程子項目", "TableHeader"),
+        cellStr("施工日期", "TableHeader"),
+        cellStr("施工工作內容紀錄", "TableHeader", 6)
+      ], { height: 22 }));
 
       let logCount = 0;
       if (proOk) {
@@ -1984,29 +2067,184 @@
           (w.subItems || []).forEach(sub => {
             (sub.workLogs || []).forEach(lg => {
               logCount++;
-              csv += [
-                esc(w.name),
-                esc(sub.name),
-                esc(lg.date || "未填日期"),
-                esc(lg.content || "-"),
-                "", "", "", "", "", ""
-              ].join(",") + "\n";
+              rowsXml.push(makeRow([
+                cellStr(w.name, "SubRowText"),
+                cellStr(sub.name, "SubRowText"),
+                cellStr(lg.date || "未填日期", "SubRowCenter"),
+                cellStr(lg.content || "-", "SubRowText", 6)
+              ], { height: 20 }));
             });
           });
         });
       }
 
       if (!proOk) {
-        csv += esc("（免費版未開放匯出次要工程施工日誌明細，請升級 PRO 專業版）") + ",,,,,,,,,\n";
+        rowsXml.push(makeRow([
+          cellStr("（免費版未開放匯出次要工程施工日誌明細，請升級 PRO 專業版）", "WarnStyle", 9)
+        ], { height: 20 }));
       } else if (logCount === 0) {
-        csv += esc("（目前尚未填寫任何施工工作狀況日誌，可點擊「編輯起迄與施工日誌」新增紀錄）") + ",,,,,,,,,\n";
+        rowsXml.push(makeRow([
+          cellStr("（目前尚未填寫任何施工工作狀況日誌，可點擊「編輯起迄與施工日誌」新增紀錄）", "SubRowCenter", 9)
+        ], { height: 20 }));
       }
 
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      // 組裝 Excel 2003 XML (SpreadsheetML)，設定 SummaryBelow="0" 讓 + 號出現在主要工程列左側
+      const xmlContent =
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<?mso-application progid="Excel.Sheet"?>\n' +
+        '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n' +
+        ' xmlns:o="urn:schemas-microsoft-com:office:office"\n' +
+        ' xmlns:x="urn:schemas-microsoft-com:office:excel"\n' +
+        ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"\n' +
+        ' xmlns:html="http://www.w3.org/TR/REC-html40">\n' +
+        ' <Styles>\n' +
+        '  <Style ss:ID="Default" ss:Name="Normal">\n' +
+        '   <Alignment ss:Vertical="Center"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Color="#1E293B"/>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="TitleStyle">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="12" ss:Bold="1" ss:Color="#0F172A"/>\n' +
+        '   <Interior ss:Color="#FDE68A" ss:Pattern="Solid"/>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="SectionHeader">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="11" ss:Bold="1" ss:Color="#0F172A"/>\n' +
+        '   <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="TableHeader">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>\n' +
+        '   <Interior ss:Color="#1E293B" ss:Pattern="Solid"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="MetaLabel">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#475569"/>\n' +
+        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="MetaVal">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Color="#0F172A"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="MainRowBold">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>\n' +
+        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="MainRowCenter">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>\n' +
+        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="MainRowBoldCenter">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0369A1"/>\n' +
+        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="MainRowNum">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Right"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>\n' +
+        '   <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>\n' +
+        '   <NumberFormat ss:Format="#,##0"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="SubRowText">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Color="#475569"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="SubRowCenter">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Color="#475569"/>\n' +
+        '   <Borders>\n' +
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>\n' +
+        '   </Borders>\n' +
+        '  </Style>\n' +
+        '  <Style ss:ID="WarnStyle">\n' +
+        '   <Alignment ss:Vertical="Center" ss:Horizontal="Left"/>\n' +
+        '   <Font ss:FontName="Microsoft JhengHei" ss:Size="10" ss:Bold="1" ss:Color="#B91C1C"/>\n' +
+        '   <Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/>\n' +
+        '  </Style>\n' +
+        ' </Styles>\n' +
+        ' <Worksheet ss:Name="工程進度與施工日誌">\n' +
+        '  <Table>\n' +
+        '   <Column ss:Width="95"/>\n' +
+        '   <Column ss:Width="310"/>\n' +
+        '   <Column ss:Width="110"/>\n' +
+        '   <Column ss:Width="95"/>\n' +
+        '   <Column ss:Width="95"/>\n' +
+        '   <Column ss:Width="95"/>\n' +
+        '   <Column ss:Width="95"/>\n' +
+        '   <Column ss:Width="95"/>\n' +
+        '   <Column ss:Width="85"/>\n' +
+        '   <Column ss:Width="115"/>\n' +
+        rowsXml.join("\n") + '\n' +
+        '  </Table>\n' +
+        '  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">\n' +
+        '   <DisplayOutlineSymbols/>\n' +
+        '   <Outline>\n' +
+        '    <SummaryBelow>0</SummaryBelow>\n' +
+        '    <SummaryRight>0</SummaryRight>\n' +
+        '   </Outline>\n' +
+        '   <Selected/>\n' +
+        '   <ProtectObjects>False</ProtectObjects>\n' +
+        '   <ProtectScenarios>False</ProtectScenarios>\n' +
+        '  </WorksheetOptions>\n' +
+        ' </Worksheet>\n' +
+        '</Workbook>';
+
+      const blob = new Blob([xmlContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = sanitizeFilename(proj.projectName) + "_工程進度與施工日誌報表_" + getCurrentLocalDate() + ".csv";
+      a.download = sanitizeFilename(proj.projectName) + "_工程進度與施工日誌報表_" + getCurrentLocalDate() + ".xls";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2014,7 +2252,7 @@
 
       if (!proOk) {
         setTimeout(() => {
-          openUpgradeModal("匯出次要工程細部進度與完整施工日誌 CSV");
+          openUpgradeModal("匯出次要工程細部進度與完整施工日誌報表");
         }, 400);
       }
     }
@@ -2628,8 +2866,8 @@
 
       if (exportProgCsvBtn) {
         exportProgCsvBtn.innerHTML = proOk
-          ? "📥 匯出進度與施工日誌 CSV"
-          : '📥 匯出進度與施工日誌 CSV <span class="pro-badge text-white text-[9px] px-1 rounded">PRO</span>';
+          ? "📥 匯出進度與施工日誌 Excel"
+          : '📥 匯出進度與施工日誌 Excel <span class="pro-badge text-white text-[9px] px-1 rounded">PRO</span>';
       }
     }
 
