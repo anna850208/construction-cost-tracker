@@ -1311,7 +1311,7 @@
     };
   </script>
 
-  <!-- 核心業務邏輯（支援次要項目「拖曳排序 + 任意位置直接插入臨時工項」、ExcelJS 原生 .xlsx 左側單鍵 + / - 收合） -->
+  <!-- 核心業務邏輯（支援次要項目「拖曳排序 + 任意位置直接插入臨時工項」、ExcelJS 向下展開群組 outlineProperties.summaryBelow = false） -->
   <script>
     const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v17";
 
@@ -2209,7 +2209,7 @@
       });
     }
 
-    /* ========= 原生 .xlsx（ExcelJS）匯出：開啟直接顯示左側 + / - 單鍵收合按鈕 ========= */
+    /* ========= 原生 .xlsx（ExcelJS）匯出：修正向下展開群組方向（summaryBelow: false）並移除冗餘提示文字 ========= */
     async function exportProgressAndLogExcel() {
       if (typeof ExcelJS === "undefined") {
         alert("Excel 報表產生器載入中，請稍候 2 秒再點擊一次。");
@@ -2240,12 +2240,16 @@
       const ws1 = wb.addWorksheet("1.工程進度總表", {
         properties: {
           outlineLevelRow: 1,
-          showOutlineSymbols: true
+          showOutlineSymbols: true,
+          outlineProperties: {
+            summaryBelow: false,
+            summaryRight: false
+          }
         },
         views: [
           {
             state: "frozen",
-            ySplit: 6,
+            ySplit: 5,
             showOutlineSymbols: true
           }
         ]
@@ -2268,7 +2272,7 @@
       const r1 = ws1.getRow(1);
       r1.height = 28;
       const c1 = ws1.getCell("A1");
-      c1.value = "【築帳通 CivilCost — 主要工程項目進度表】（點左側「+」號或左上角「1 / 2」按鈕可直接單鍵展開 / 收合次要項目）";
+      c1.value = "【築帳通 CivilCost — 主要工程項目進度表】";
       c1.font = { name: "Microsoft JhengHei", size: 12, bold: true, color: { argb: "FF0F172A" } };
       c1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDE68A" } };
       c1.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
@@ -2304,25 +2308,21 @@
       setMetaPair(ws1.getCell("G3"), ws1.getCell("H3"), "實際總完成度", m.weightedActual + "%（" + (diffPct >= 0 ? "+" : "") + diffPct + "%）");
       ["I3", "J3"].forEach(addr => { ws1.getCell(addr).border = borderThin; });
 
-      ws1.mergeCells("A4:J4");
-      const r4 = ws1.getRow(4);
-      r4.height = 22;
-      const c4 = ws1.getCell("A4");
       if (!proOk) {
+        ws1.mergeCells("A4:J4");
+        const r4 = ws1.getRow(4);
+        r4.height = 22;
+        const c4 = ws1.getCell("A4");
         c4.value = "【免費版體驗提示：次要工程細部進度與期間施工日誌明細需升級 PRO 專業版解鎖完整匯出】";
         c4.font = { name: "Microsoft JhengHei", size: 10, bold: true, color: { argb: "FFB91C1C" } };
         c4.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF2F2" } };
+        c4.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
       } else {
-        c4.value = "💡 操作提示：目前預設收合次要項目，直接點擊左側列號旁的「+」號即可單鍵展開該工項明細，點「-」號即可收合。";
-        c4.font = { name: "Microsoft JhengHei", size: 9.5, bold: true, color: { argb: "FF0369A1" } };
-        c4.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0F9FF" } };
+        ws1.getRow(4).height = 10;
       }
-      c4.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
-      ws1.getRow(5).height = 10;
-
-      const r6 = ws1.getRow(6);
-      r6.height = 25;
+      const r5 = ws1.getRow(5);
+      r5.height = 25;
       const headers1 = [
         "層級",
         "工程項目名稱",
@@ -2336,7 +2336,7 @@
         "進度狀態"
       ];
       headers1.forEach((hText, i) => {
-        const cell = r6.getCell(i + 1);
+        const cell = r5.getCell(i + 1);
         cell.value = hText;
         cell.font = { name: "Microsoft JhengHei", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
@@ -2352,7 +2352,7 @@
 
         const mainRow = ws1.addRow([
           "主要工程",
-          w.name + (hasSubs ? "  [含 " + subs.length + " 項次要子項目，點左側 + 展開]" : ""),
+          w.name + (hasSubs ? "（含 " + subs.length + " 項次要子項目）" : ""),
           Number(w.budget) || 0,
           weightPct,
           w.plannedStart || "未設定",
@@ -3855,7 +3855,6 @@
       proj.baseContract = Number(document.getElementById("inputBaseContract").value) || 0;
       proj.extraContract = Number(document.getElementById("inputExtraContract").value) || 0;
 
-      // 過濾掉未填名稱的空白臨時插入列
       tempWbsList.forEach(w => {
         if (Array.isArray(w.subItems)) {
           w.subItems = w.subItems.filter(sub => (sub.name || "").trim() !== "");
@@ -3912,7 +3911,6 @@
       });
     }
 
-    // 在指定位置直接安插臨時次要工項（insertPos = 0 表示插在最前面，insertPos = sIdx + 1 表示插在該工項正下方）
     function insertProgressSubItemAt(wIdx, insertPos) {
       if (!isProActive()) {
         openUpgradeModal("安插臨時次要工作項目");
@@ -4432,18 +4430,15 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } },
-            tooltip: {
-              callbacks: {
-                label: (context) => " " + context.label + "：" + Number(context.raw).toLocaleString() + " 萬元"
-              }
-            }
-          }
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: (c) => " " + c.label + "：" + c.raw.toLocaleString() + " 萬元" } }
+          },
+          cutout: "65%"
         }
       });
     }
 
-    document.addEventListener("DOMContentLoaded", renderAll);
+    renderAll();
   </script>
 </body>
 </html>
