@@ -16,6 +16,11 @@
     .sub-item-card.dragging { opacity: 0.45; border-style: dashed; border-color: #f59e0b; background-color: #fffbeb; }
     .sub-item-card.drag-over-top { border-top: 3px solid #f59e0b !important; }
     .sub-item-card.drag-over-bottom { border-bottom: 3px solid #f59e0b !important; }
+    .jump-highlight {
+      outline: 3px solid #f59e0b !important;
+      background-color: #fffbeb !important;
+      transition: background-color 0.3s ease, outline 0.3s ease;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 pb-20">
@@ -843,19 +848,39 @@
     </div>
   </div>
 
-  <!-- 視窗 B：開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表 -->
+  <!-- 視窗 B：開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表（含右上方即時搜尋跳轉框） -->
   <div id="progressModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-lg font-bold text-slate-900">開會進度、起迄時間、拖曳安插與施工日誌編輯表</h3>
           <p class="text-xs text-slate-500 mt-0.5">按住次要項目左上角「⋮⋮」可直接拖曳換位，或點擊「↳+ 插入臨時工項」在該項下方立即安插</p>
         </div>
-        <button type="button" onclick="closeProgressModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+
+        <!-- 右上方搜尋與跳轉定位框 -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div class="relative flex-1 sm:w-64">
+            <input id="progressJumpSearchInput" type="text"
+              oninput="onProgressJumpSearch(this.value)"
+              onfocus="onProgressJumpSearch(this.value)"
+              placeholder="🔍 搜尋並跳至工程項目..."
+              class="w-full bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 focus:border-amber-500 rounded-lg pl-3 pr-7 py-1.5 text-xs text-slate-800 focus:outline-none transition shadow-2xs">
+            <button type="button" id="clearProgressSearchBtn" onclick="clearProgressJumpSearch()" title="清除搜尋"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">
+              ✕
+            </button>
+
+            <!-- 搜尋結果下拉清單（點擊直接平滑捲動跳轉至目標工項） -->
+            <div id="progressJumpResultsBox" class="hidden absolute right-0 mt-1.5 w-80 max-w-[88vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-64 overflow-y-auto divide-y divide-slate-100">
+            </div>
+          </div>
+
+          <button type="button" onclick="closeProgressModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1.5 shrink-0">✕</button>
+        </div>
       </div>
 
       <form onsubmit="saveProgressSettings(event)" class="space-y-3">
-        <div id="progressInputsContainer" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1"></div>
+        <div id="progressInputsContainer" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1 scroll-smooth"></div>
 
         <div class="pt-3 flex gap-2 border-t border-slate-100">
           <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
@@ -1370,7 +1395,7 @@
     };
   </script>
 
-  <!-- 核心業務邏輯（修正預算為0時主要工程總完成度均權計算 + 尚未請款合約餘額新增已收訂金編輯） -->
+  <!-- 核心業務邏輯（Excel 匯出精簡欄位與名稱 + 進度表右上方即時搜尋跳轉定位） -->
   <script>
     const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v17";
 
@@ -1436,6 +1461,109 @@
         .replace(/"/g, "&quot;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+    }
+
+    /* ========= 進度表視窗右上方「搜尋並跳至工程項目」功能 ========= */
+    function onProgressJumpSearch(rawQuery) {
+      const q = String(rawQuery || "").trim().toLowerCase();
+      const clearBtn = document.getElementById("clearProgressSearchBtn");
+      const resultsBox = document.getElementById("progressJumpResultsBox");
+      if (!resultsBox) return;
+
+      if (clearBtn) {
+        if (q.length > 0) clearBtn.classList.remove("hidden");
+        else clearBtn.classList.add("hidden");
+      }
+
+      if (!q) {
+        resultsBox.classList.add("hidden");
+        resultsBox.innerHTML = "";
+        return;
+      }
+
+      const matches = [];
+      tempProgressWbsList.forEach((w, idx) => {
+        if (!w.isMajor) return;
+        if ((w.name || "").toLowerCase().includes(q)) {
+          matches.push({
+            type: "main",
+            wIdx: idx,
+            sIdx: -1,
+            title: w.name,
+            subtitle: "主要工程（完成度 " + fmtPct(w.actualPct) + "%）"
+          });
+        }
+        if (Array.isArray(w.subItems)) {
+          w.subItems.forEach((sub, sIdx) => {
+            if ((sub.name || "").toLowerCase().includes(q)) {
+              matches.push({
+                type: "sub",
+                wIdx: idx,
+                sIdx: sIdx,
+                title: sub.name,
+                subtitle: "隸屬：" + w.name
+              });
+            }
+          });
+        }
+      });
+
+      if (matches.length === 0) {
+        resultsBox.innerHTML = '<div class="px-3 py-3 text-xs text-slate-400 text-center">找不到符合「' + escapeHtmlAttr(rawQuery.trim()) + '」的工程項目</div>';
+        resultsBox.classList.remove("hidden");
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(m => {
+        const badge = m.type === "main"
+          ? '<span class="text-[10px] font-bold bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded shrink-0">主要</span>'
+          : '<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded shrink-0">次要</span>';
+
+        return '<button type="button" onclick="jumpToProgressItem(' + m.wIdx + ', ' + m.sIdx + ')" class="w-full text-left px-3 py-2 hover:bg-amber-50/80 transition flex items-start gap-2">' +
+          badge +
+          '<div class="min-w-0 flex-1">' +
+            '<p class="text-xs font-bold text-slate-800 truncate">' + escapeHtmlAttr(m.title) + '</p>' +
+            '<p class="text-[10px] text-slate-400 truncate">' + escapeHtmlAttr(m.subtitle) + '</p>' +
+          '</div>' +
+        '</button>';
+      }).join("");
+
+      resultsBox.classList.remove("hidden");
+    }
+
+    function clearProgressJumpSearch() {
+      const inp = document.getElementById("progressJumpSearchInput");
+      const clearBtn = document.getElementById("clearProgressSearchBtn");
+      const resultsBox = document.getElementById("progressJumpResultsBox");
+      if (inp) inp.value = "";
+      if (clearBtn) clearBtn.classList.add("hidden");
+      if (resultsBox) {
+        resultsBox.classList.add("hidden");
+        resultsBox.innerHTML = "";
+      }
+    }
+
+    function jumpToProgressItem(wIdx, sIdx) {
+      const resultsBox = document.getElementById("progressJumpResultsBox");
+      if (resultsBox) resultsBox.classList.add("hidden");
+
+      const targetId = sIdx >= 0
+        ? ("progSubCard_" + wIdx + "_" + sIdx)
+        : ("progMainCard_" + wIdx);
+
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) {
+        alert("找不到對應的工項卡片（若為次要工項，請確認已開通 PRO 權限以展開顯示）。");
+        return;
+      }
+
+      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      document.querySelectorAll(".jump-highlight").forEach(el => el.classList.remove("jump-highlight"));
+      targetEl.classList.add("jump-highlight");
+      setTimeout(() => {
+        targetEl.classList.remove("jump-highlight");
+      }, 1800);
     }
 
     /* ========= 次要項目「拖曳排序」與「指定位置插入臨時工項」核心控制 ========= */
@@ -2266,7 +2394,7 @@
       });
     }
 
-    /* ========= 原生 .xlsx（ExcelJS）匯出：向下展開群組（summaryBelow: false）且無冗餘提示文字 ========= */
+    /* ========= 原生 .xlsx（ExcelJS）匯出：移除「含幾項次要子項目」文字，並刪除「預算權重佔比」欄位 ========= */
     async function exportProgressAndLogExcel() {
       if (typeof ExcelJS === "undefined") {
         alert("Excel 報表產生器載入中，請稍候 2 秒再點擊一次。");
@@ -2280,7 +2408,6 @@
       const proOk = isProActive();
 
       const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
-      const totalMajorBudget = majorItems.reduce((sum, w) => sum + (Number(w.budget) || 0), 0);
 
       const wb = new ExcelJS.Workbook();
       wb.creator = "築帳通 CivilCost";
@@ -2312,20 +2439,20 @@
         ]
       });
 
+      // 共 9 欄（已刪除預算權重佔比）
       ws1.columns = [
-        { width: 14 },
-        { width: 38 },
-        { width: 17 },
-        { width: 14 },
-        { width: 13 },
-        { width: 13 },
-        { width: 13 },
-        { width: 13 },
-        { width: 12 },
-        { width: 18 }
+        { width: 14 }, // A: 層級
+        { width: 38 }, // B: 工程項目名稱
+        { width: 17 }, // C: 合約預算(元)
+        { width: 13 }, // D: 計劃開工日
+        { width: 13 }, // E: 計劃完工日
+        { width: 13 }, // F: 實際開工日
+        { width: 13 }, // G: 實際完工日
+        { width: 12 }, // H: 目前完成度
+        { width: 18 }  // I: 進度狀態
       ];
 
-      ws1.mergeCells("A1:J1");
+      ws1.mergeCells("A1:I1");
       const r1 = ws1.getRow(1);
       r1.height = 28;
       const c1 = ws1.getCell("A1");
@@ -2335,7 +2462,7 @@
       c1.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
       ws1.mergeCells("B2:D2");
-      ws1.mergeCells("H2:J2");
+      ws1.mergeCells("H2:I2");
       const r2 = ws1.getRow(2);
       r2.height = 21;
       const setMetaPair = (labelCell, valCell, labelText, valText) => {
@@ -2353,9 +2480,9 @@
       setMetaPair(ws1.getCell("A2"), ws1.getCell("B2"), "工程案場名稱", proj.projectName);
       setMetaPair(ws1.getCell("E2"), ws1.getCell("F2"), "匯出日期", getCurrentLocalDate());
       setMetaPair(ws1.getCell("G2"), ws1.getCell("H2"), "核定總工期", s.totalDays + " 天");
-      ["C2", "D2", "I2", "J2"].forEach(addr => { ws1.getCell(addr).border = borderThin; });
+      ["C2", "D2", "I2"].forEach(addr => { ws1.getCell(addr).border = borderThin; });
 
-      ws1.mergeCells("H3:J3");
+      ws1.mergeCells("H3:I3");
       const r3 = ws1.getRow(3);
       r3.height = 21;
       const diffPct = fmtPct(m.weightedActual - curve.plannedToday);
@@ -2363,10 +2490,10 @@
       setMetaPair(ws1.getCell("C3"), ws1.getCell("D3"), "最終預計完工日", s.finalEndDate);
       setMetaPair(ws1.getCell("E3"), ws1.getCell("F3"), "今日預計進度", curve.plannedToday + "%");
       setMetaPair(ws1.getCell("G3"), ws1.getCell("H3"), "實際總完成度", m.weightedActual + "%（" + (diffPct >= 0 ? "+" : "") + diffPct + "%）");
-      ["I3", "J3"].forEach(addr => { ws1.getCell(addr).border = borderThin; });
+      ["I3"].forEach(addr => { ws1.getCell(addr).border = borderThin; });
 
       if (!proOk) {
-        ws1.mergeCells("A4:J4");
+        ws1.mergeCells("A4:I4");
         const r4 = ws1.getRow(4);
         r4.height = 22;
         const c4 = ws1.getCell("A4");
@@ -2384,7 +2511,6 @@
         "層級",
         "工程項目名稱",
         "合約預算(元)",
-        "預算權重佔比",
         "計劃開工日",
         "計劃完工日",
         "實際開工日",
@@ -2404,16 +2530,12 @@
       majorItems.forEach(w => {
         const subs = Array.isArray(w.subItems) ? w.subItems : [];
         const hasSubs = proOk && subs.length > 0;
-        const weightPct = majorItems.length > 0
-          ? (totalMajorBudget > 0 ? fmtPct((w.budget / totalMajorBudget) * 100) + "%" : fmtPct(100 / majorItems.length) + "%(均權)")
-          : "0%";
         const mainSummary = getMainItemScheduleSummary(w);
 
         const mainRow = ws1.addRow([
           "主要工程",
-          w.name + (hasSubs ? "（含 " + subs.length + " 項次要子項目）" : ""),
+          w.name,
           Number(w.budget) || 0,
-          weightPct,
           w.plannedStart || "未設定",
           w.plannedEnd || "未設定",
           w.actualStart || "未設定",
@@ -2429,7 +2551,7 @@
             name: "Microsoft JhengHei",
             size: 10,
             bold: true,
-            color: { argb: colNumber === 9 ? "FF0369A1" : "FF0F172A" }
+            color: { argb: colNumber === 8 ? "FF0369A1" : "FF0F172A" }
           };
           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } };
           cell.border = borderThin;
@@ -2449,7 +2571,6 @@
             const subRow = ws1.addRow([
               "次要子項目",
               "    ↳ " + sub.name,
-              "-",
               "-",
               sub.plannedStart || "未設定",
               sub.plannedEnd || "未設定",
@@ -3306,7 +3427,7 @@
       }).join("");
     }
 
-    /* ========= 財務與工期計算（修正主要工程總完成度在未設分項預算時改採均權，且扣除已收訂金） ========= */
+    /* ========= 財務與工期計算 ========= */
     function computeScheduleInfo(startStr, baseEndStr, extraDaysVal) {
       const startDt = parseLocalDateObj(startStr) || new Date(2026, 7, 2);
       const baseEndDt = parseLocalDateObj(baseEndStr) || new Date(2027, 5, 30);
@@ -3979,6 +4100,7 @@
     function openProgressModal() {
       const proj = getCurrentProject();
       tempProgressWbsList = JSON.parse(JSON.stringify(proj.wbsBudgets));
+      clearProgressJumpSearch();
       renderProgressModalBody();
 
       document.getElementById("progressModal").classList.remove("hidden");
@@ -4105,7 +4227,7 @@
               '</div>'
             ).join("");
 
-            return '<div draggable="true" data-context="progress" data-widx="' + idx + '" data-sidx="' + sIdx + '" ' +
+            return '<div id="progSubCard_' + idx + '_' + sIdx + '" draggable="true" data-context="progress" data-widx="' + idx + '" data-sidx="' + sIdx + '" ' +
               'ondragstart="handleSubDragStart(event, \'progress\', ' + idx + ', ' + sIdx + ')" ' +
               'ondragover="handleSubDragOver(event, \'progress\', ' + idx + ', ' + sIdx + ')" ' +
               'ondragleave="handleSubDragLeave(event)" ' +
@@ -4161,7 +4283,7 @@
           ? '<span class="text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded font-medium">✨ 依子項目自動計算平均</span>'
           : '';
 
-        return '<div class="bg-slate-50 p-3 rounded-xl border border-slate-300 space-y-2.5">' +
+        return '<div id="progMainCard_' + idx + '" class="bg-slate-50 p-3 rounded-xl border border-slate-300 space-y-2.5">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
             '<div class="flex items-center gap-2 flex-wrap">' +
               '<span class="text-xs md:text-sm font-bold text-slate-900">' + w.name + '</span>' +
@@ -4255,17 +4377,20 @@
       w.actualStart = aStart;
       w.actualEnd = aEnd;
 
-      const ev = evaluateDateSchedule(pStart, pEnd, aStart, aEnd, currentPct);
-      if (!w.subItems || w.subItems.length === 0) {
+      const subs = w.subItems || [];
+      if (subs.length === 0) {
+        const ev = evaluateDateSchedule(pStart, pEnd, aStart, aEnd, currentPct);
         w.actualPct = ev.pct;
         document.getElementById("actualInput_" + idx).value = ev.pct;
       }
-      document.getElementById("mainStatusBadge_" + idx).innerHTML = renderScheduleStatusBadge(ev, false);
+
+      const mainSummary = getMainItemScheduleSummary(w);
+      document.getElementById("mainStatusBadge_" + idx).innerHTML = renderScheduleStatusBadge(mainSummary, false);
     }
 
     function onSubPctManualChange(idx, sIdx, val) {
       const w = tempProgressWbsList[idx];
-      if (!w || !w.subItems || !w.subItems[sIdx]) return;
+      if (!w || !w.subItems[sIdx]) return;
       const num = parseFloat(val);
       w.subItems[sIdx].actualPct = fmtPct(Math.min(100, Math.max(0, isNaN(num) ? 0 : num)));
       syncMainProgressFromSubs(idx);
@@ -4275,62 +4400,25 @@
       const w = tempProgressWbsList[idx];
       if (!w || !w.subItems || w.subItems.length === 0) return;
 
-      let sumA = 0;
-      let maxDelay = 0;
-      let maxEarly = 0;
-      let anyInProgress = false;
-      let allCompleted = true;
+      const avg = fmtPct(w.subItems.reduce((acc, s) => acc + (Number(s.actualPct) || 0), 0) / w.subItems.length);
+      w.actualPct = avg;
 
-      w.subItems.forEach((sub, sIdx) => {
-        const aVal = parseFloat(document.getElementById("subActPct_" + idx + "_" + sIdx).value);
-        const cleanVal = isNaN(aVal) ? 0 : Math.min(100, Math.max(0, aVal));
-        sub.actualPct = fmtPct(cleanVal);
-        sumA += cleanVal;
-
-        const pStart = document.getElementById("subPlanStart_" + idx + "_" + sIdx).value;
-        const pEnd = document.getElementById("subPlanEnd_" + idx + "_" + sIdx).value;
-        const aStart = document.getElementById("subActStart_" + idx + "_" + sIdx).value;
-        const aEnd = document.getElementById("subActEnd_" + idx + "_" + sIdx).value;
-        const ev = evaluateDateSchedule(pStart, pEnd, aStart, aEnd, cleanVal);
-
-        if (!ev.isCompleted) {
-          allCompleted = false;
-          if (ev.statusType === "progress" || aStart) anyInProgress = true;
-        } else {
-          if (ev.diffDays > maxDelay) maxDelay = ev.diffDays;
-          if (ev.diffDays < 0 && Math.abs(ev.diffDays) > maxEarly) maxEarly = Math.abs(ev.diffDays);
-        }
-      });
-
-      const avgPct = fmtPct(sumA / w.subItems.length);
-      w.actualPct = avgPct;
-
-      const mainActEl = document.getElementById("actualInput_" + idx);
-      if (mainActEl) {
-        mainActEl.value = avgPct;
-        mainActEl.classList.add("bg-sky-50");
-        setTimeout(() => mainActEl.classList.remove("bg-sky-50"), 300);
+      const mainInput = document.getElementById("actualInput_" + idx);
+      if (mainInput) {
+        mainInput.value = avg;
+        mainInput.classList.add("bg-amber-50");
+        setTimeout(() => mainInput.classList.remove("bg-amber-50"), 400);
       }
 
-      const badgeContainer = document.getElementById("mainStatusBadge_" + idx);
-      if (badgeContainer) {
-        if (allCompleted) {
-          if (maxDelay > 0) {
-            badgeContainer.innerHTML = renderScheduleStatusBadge({ statusText: "延誤 " + maxDelay + " 天完成", statusType: "delayed" }, false);
-          } else if (maxEarly > 0) {
-            badgeContainer.innerHTML = renderScheduleStatusBadge({ statusText: "提早 " + maxEarly + " 天完成", statusType: "early" }, false);
-          } else {
-            badgeContainer.innerHTML = renderScheduleStatusBadge({ statusText: "如期全部完成", statusType: "ontime" }, false);
-          }
-        } else if (anyInProgress) {
-          badgeContainer.innerHTML = renderScheduleStatusBadge({ statusText: "施工中", statusType: "progress" }, false);
-        } else {
-          badgeContainer.innerHTML = renderScheduleStatusBadge({ statusText: "尚未開始", statusType: "pending" }, false);
-        }
+      const mainSummary = getMainItemScheduleSummary(w);
+      const badgeEl = document.getElementById("mainStatusBadge_" + idx);
+      if (badgeEl) {
+        badgeEl.innerHTML = renderScheduleStatusBadge(mainSummary, false);
       }
     }
 
     function closeProgressModal() {
+      clearProgressJumpSearch();
       document.getElementById("progressModal").classList.add("hidden");
       document.getElementById("progressModal").classList.remove("flex");
     }
@@ -4338,25 +4426,65 @@
     function saveProgressSettings(e) {
       e.preventDefault();
       const proj = getCurrentProject();
+      const proOk = isProActive();
 
       syncProgressDomToTempList();
 
-      tempProgressWbsList.forEach(w => {
-        if (Array.isArray(w.subItems)) {
-          w.subItems = w.subItems
-            .filter(sub => (sub.name || "").trim() !== "")
-            .map(sub => {
-              if (Array.isArray(sub.workLogs)) {
-                sub.workLogs = sub.workLogs.filter(lg => (lg.date || "").trim() || (lg.content || "").trim());
-              }
-              return { ...sub, name: sub.name.trim() };
-            });
+      tempProgressWbsList.forEach((w) => {
+        if (!w.isMajor) return;
+
+        if (proOk && Array.isArray(w.subItems)) {
+          w.subItems = w.subItems.filter(sub => (sub.name || "").trim() !== "");
+          w.subItems.forEach((sub) => {
+            sub.name = sub.name.trim();
+            if (Array.isArray(sub.workLogs)) {
+              sub.workLogs = sub.workLogs.filter(lg => (lg.date || "").trim() !== "" || (lg.content || "").trim() !== "");
+            }
+          });
         }
       });
 
       proj.wbsBudgets = normalizeWbsList(tempProgressWbsList);
+
       saveState();
       closeProgressModal();
+      renderAll();
+    }
+
+    /* ========= 現場記帳新增、編輯與刪除（日期、名稱、規格、數量、單位、照片） ========= */
+    function addExpense(e) {
+      e.preventDefault();
+      const proj = getCurrentProject();
+
+      if (!isProActive() && proj.expenses.length >= FREE_MAX_EXPENSES) {
+        openUpgradeModal("無限筆現場進料記帳（免費版上限 " + FREE_MAX_EXPENSES + " 筆）");
+        return;
+      }
+
+      const dateVal = document.getElementById("expDate").value || getCurrentLocalDate();
+      const nameVal = document.getElementById("expName").value.trim();
+      const specVal = document.getElementById("expSpec").value.trim();
+      const qtyVal = Number(document.getElementById("expQty").value);
+      const unitVal = document.getElementById("expUnit").value.trim() || "式";
+
+      proj.expenses.unshift({
+        date: dateVal,
+        name: nameVal,
+        spec: specVal,
+        qty: qtyVal,
+        unit: unitVal,
+        photo: pendingNewReceiptPhoto || ""
+      });
+
+      selectedPhotoIndices = new Set(Array.from(selectedPhotoIndices).map(i => i + 1));
+
+      document.getElementById("expName").value = "";
+      document.getElementById("expSpec").value = "";
+      document.getElementById("expQty").value = "";
+      document.getElementById("expUnit").value = "";
+      clearNewReceiptPhoto();
+
+      saveState();
       renderAll();
     }
 
@@ -4367,20 +4495,20 @@
 
       document.getElementById("editExpIndex").value = idx;
       document.getElementById("editExpDate").value = exp.date || getCurrentLocalDate();
-      document.getElementById("editExpName").value = exp.name;
-      document.getElementById("editExpSpec").value = exp.spec;
-      document.getElementById("editExpQty").value = exp.qty;
+      document.getElementById("editExpName").value = exp.name || "";
+      document.getElementById("editExpSpec").value = exp.spec || "";
+      document.getElementById("editExpQty").value = exp.qty || 1;
       document.getElementById("editExpUnit").value = exp.unit || "式";
 
       pendingEditReceiptPhoto = exp.photo || "";
-      const previewBox = document.getElementById("editReceiptPreviewBox");
+      const box = document.getElementById("editReceiptPreviewBox");
       if (pendingEditReceiptPhoto) {
         document.getElementById("editReceiptPreviewImg").src = pendingEditReceiptPhoto;
-        previewBox.classList.remove("hidden");
-        previewBox.classList.add("flex");
+        box.classList.remove("hidden");
+        box.classList.add("flex");
       } else {
-        previewBox.classList.add("hidden");
-        previewBox.classList.remove("flex");
+        box.classList.add("hidden");
+        box.classList.remove("flex");
       }
 
       document.getElementById("editExpenseModal").classList.remove("hidden");
@@ -4402,10 +4530,14 @@
         date: document.getElementById("editExpDate").value || getCurrentLocalDate(),
         name: document.getElementById("editExpName").value.trim(),
         spec: document.getElementById("editExpSpec").value.trim(),
-        qty: parseFloat(document.getElementById("editExpQty").value) || 0,
+        qty: Number(document.getElementById("editExpQty").value) || 1,
         unit: document.getElementById("editExpUnit").value.trim() || "式",
         photo: pendingEditReceiptPhoto || ""
       };
+
+      if (!pendingEditReceiptPhoto) {
+        selectedPhotoIndices.delete(idx);
+      }
 
       saveState();
       closeEditExpenseModal();
@@ -4414,11 +4546,16 @@
 
     function deleteExpense(idx) {
       const proj = getCurrentProject();
-      const target = proj.expenses[idx];
-      if (!target) return;
-      if (confirm("確定要刪除「" + target.name + "（" + target.spec + " / " + target.qty + target.unit + "）」這筆紀錄嗎？")) {
+      if (confirm("確定要刪除「" + proj.expenses[idx].name + "（" + proj.expenses[idx].qty + " " + proj.expenses[idx].unit + "）」這筆進料紀錄嗎？")) {
         proj.expenses.splice(idx, 1);
-        selectedPhotoIndices.clear();
+
+        const nextSet = new Set();
+        selectedPhotoIndices.forEach(oldIdx => {
+          if (oldIdx < idx) nextSet.add(oldIdx);
+          else if (oldIdx > idx) nextSet.add(oldIdx - 1);
+        });
+        selectedPhotoIndices = nextSet;
+
         saveState();
         renderAll();
       }
@@ -4427,74 +4564,29 @@
     function renderChart() {
       const proj = getCurrentProject();
       const ctx = document.getElementById("costChart").getContext("2d");
-      const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
-      const labels = majorItems.map(w => w.name);
-      const values = majorItems.map(w => w.budget);
-      const colors = ["#0284c7", "#0d9488", "#f59e0b", "#6366f1", "#ec4899", "#8b5cf6", "#10b981"];
-
       if (chartInstance) chartInstance.destroy();
+
+      const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
+      const colors = ["#0284c7", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#6366f1"];
       chartInstance = new Chart(ctx, {
         type: "doughnut",
         data: {
-          labels,
+          labels: majorItems.map(w => w.name.length > 10 ? w.name.slice(0, 10) + "…" : w.name),
           datasets: [{
-            data: values,
-            backgroundColor: labels.map((_, i) => colors[i % colors.length]),
-            borderWidth: 2,
-            borderColor: "#ffffff"
+            data: majorItems.map(w => Math.round(w.budget / 10000)),
+            backgroundColor: majorItems.map((_, i) => colors[i % colors.length]),
+            borderWidth: 2
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: {
-              position: "bottom",
-              labels: { boxWidth: 10, font: { size: 10 } }
-            },
-            tooltip: {
-              callbacks: {
-                label: (c) => " " + c.label + ": NT$ " + c.raw.toLocaleString()
-              }
-            }
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } },
+            tooltip: { callbacks: { label: (c) => " " + c.label + ": " + c.raw.toLocaleString() + " 萬" } }
           }
         }
       });
-    }
-
-    function addExpense(e) {
-      e.preventDefault();
-      const proj = getCurrentProject();
-
-      if (!isProActive() && proj.expenses.length >= FREE_MAX_EXPENSES) {
-        openUpgradeModal("現場進料無限筆數記帳（免費版上限 " + FREE_MAX_EXPENSES + " 筆）");
-        return;
-      }
-
-      const dateVal = document.getElementById("expDate").value || getCurrentLocalDate();
-      const name = document.getElementById("expName").value.trim();
-      const spec = document.getElementById("expSpec").value.trim();
-      const qty = parseFloat(document.getElementById("expQty").value);
-      const unit = document.getElementById("expUnit").value.trim();
-
-      proj.expenses.unshift({
-        date: dateVal,
-        name,
-        spec,
-        qty,
-        unit,
-        photo: isProActive() ? (pendingNewReceiptPhoto || "") : ""
-      });
-
-      selectedPhotoIndices.clear();
-      clearNewReceiptPhoto();
-      saveState();
-
-      document.getElementById("expName").value = "";
-      document.getElementById("expSpec").value = "";
-      document.getElementById("expQty").value = "";
-      document.getElementById("expUnit").value = "";
-      renderAll();
     }
 
     function exportCSV() {
@@ -4502,32 +4594,33 @@
       const proOk = isProActive();
       const rowsToExport = proOk ? proj.expenses : proj.expenses.slice(0, FREE_MAX_CSV_ROWS);
 
-      const headers = ["案場名稱", "日期", "名稱", "規格", "數量", "單位", "是否附送貨單照片"];
-      const rows = rowsToExport.map(e => [
-        proj.projectName,
-        e.date || "-",
-        e.name,
-        e.spec,
-        e.qty,
-        e.unit || "式",
-        e.photo ? "有附照片" : "無"
-      ]);
-      const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
+      let csv = "\uFEFF日期,材料名稱,規格,數量,單位,是否已附單據照片\n";
+      rowsToExport.forEach(e => {
+        csv += '"' + (e.date || "") + '","' + e.name + '","' + e.spec + '",' + e.qty + ',"' + (e.unit || "式") + '","' + (e.photo ? "已附單據" : "無") + '"\n';
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
-      a.href = url;
-      a.download = sanitizeFilename(proj.projectName) + "_進料數量明細_" + getCurrentLocalDate() + ".csv";
+      a.href = URL.createObjectURL(blob);
+      a.download = proj.projectName + "_進料數量明細" + (proOk ? "_完整版" : "_免費體驗前10筆") + ".csv";
       a.click();
 
       if (!proOk && proj.expenses.length > FREE_MAX_CSV_ROWS) {
         setTimeout(() => {
-          openUpgradeModal("匯出全部進料明細 CSV（免費版僅匯出前 " + FREE_MAX_CSV_ROWS + " 筆）");
+          openUpgradeModal("匯出全部進料明細報表（免費版僅限前 " + FREE_MAX_CSV_ROWS + " 筆）");
         }, 400);
       }
     }
 
-    renderAll();
+    // 點擊搜尋框外部時自動收起下拉結果清單
+    document.addEventListener("click", (e) => {
+      const box = document.getElementById("progressJumpResultsBox");
+      const inp = document.getElementById("progressJumpSearchInput");
+      if (box && inp && !box.contains(e.target) && e.target !== inp) {
+        box.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", renderAll);
   </script>
 </body>
 </html>
