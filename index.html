@@ -23,7 +23,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 pb-20">
+<body class="bg-slate-100 text-slate-800 pb-12" oncontextmenu="return false;">
 
   <!-- 高識別亮眼頂部導覽列（工程琥珀金漸層 ＋ 深墨黑高對比） -->
   <header class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-slate-950 sticky top-0 z-30 shadow-lg border-b-2 border-amber-600/40">
@@ -45,11 +45,11 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <span id="syncStatusBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/90 text-slate-800 border border-amber-700/30 font-semibold shadow-2xs">
-          💻 單機模式（未登入）
+          🔒 尚未登入
         </span>
 
         <button type="button" id="openAuthBtn" onclick="openAuthModal()" class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 px-3.5 py-1.5 rounded-lg transition shadow-sm">
-          ☁️ 登入 / 註冊同步
+          ☁️ 登入 / 免費註冊
         </button>
 
         <div id="userAccountBar" class="hidden items-center gap-2 bg-slate-900 px-2.5 py-1 rounded-lg shadow-sm">
@@ -59,7 +59,7 @@
           </button>
         </div>
 
-        <button type="button" onclick="resetDemoData()" class="text-xs font-semibold text-slate-900 bg-white/75 hover:bg-white px-2.5 py-1 rounded-lg border border-amber-700/30 transition">
+        <button type="button" id="resetDemoBtn" onclick="resetDemoData()" class="hidden text-xs font-semibold text-slate-900 bg-white/75 hover:bg-white px-2.5 py-1 rounded-lg border border-amber-700/30 transition">
           重置範例
         </button>
 
@@ -70,7 +70,124 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
+  <!-- ===================================================================== -->
+  <!-- 未登入保護門檻（登入牆首頁：展示核心價值，登入後才解鎖進入工地管理後台） -->
+  <!-- ===================================================================== -->
+  <section id="publicLandingWall" class="max-w-5xl mx-auto px-4 pt-8 pb-10 space-y-8">
+    <!-- 單一裝置遭強制登出提醒（若在未登入頁面時也顯示） -->
+    <div id="landingKickedBanner" class="hidden bg-rose-600 text-white rounded-xl p-4 shadow-md border border-rose-700">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <span class="text-xl leading-none">🔒</span>
+          <div class="text-xs space-y-0.5">
+            <p class="font-bold text-sm">此裝置已自動登出（偵測到您的帳號在另一台裝置登入）</p>
+            <p class="text-rose-100">為保護您的工地帳本隱私與訂閱權益，同一帳號僅限 1 台裝置同時在線使用。</p>
+          </div>
+        </div>
+        <button type="button" onclick="openAuthModal()" class="text-xs bg-white text-rose-700 hover:bg-rose-50 font-bold px-3 py-1.5 rounded-lg transition shadow-xs">
+          重新在此裝置登入
+        </button>
+      </div>
+    </div>
+
+    <!-- 主視覺 Hero 區塊 -->
+    <div class="bg-slate-900 text-white rounded-3xl p-7 md:p-10 shadow-xl border border-slate-800 relative overflow-hidden">
+      <div class="max-w-2xl space-y-4 relative z-10">
+        <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+          <span>🏗️ 專為土木營造老闆與工地主任打造</span>
+        </div>
+        <h2 class="text-2xl md:text-4xl font-black tracking-tight leading-snug">
+          告別凌亂紙本與 Excel，<br>
+          <span class="text-amber-400">工地進料、工期進度、請款產值</span>一鍵掌控
+        </h2>
+        <p class="text-sm md:text-base text-slate-300 leading-relaxed">
+          開會即時拖曳調整工項順序、自動生成 S-Curve 進度對比曲線、手機拍送貨單雲端存證並一鍵打包 ZIP 下載。登入即可免費體驗完整核心功能！
+        </p>
+
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <button type="button" onclick="openAuthModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3.5 rounded-xl text-sm md:text-base shadow-lg transition flex items-center gap-2">
+            🚀 立即免費登入 / 註冊進入系統
+          </button>
+          <button type="button" onclick="openUpgradeModal('PRO 專業版功能方案')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-5 py-3.5 rounded-xl text-sm transition">
+            查看 PRO 專業版方案
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 pt-1">
+          🔒 採用 Google Firebase 雲端加密儲存與單一裝置登入保護，確保營造廠工程機密絕不外洩。
+        </p>
+      </div>
+    </div>
+
+    <!-- 四大核心亮點特色卡 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">📊</div>
+        <h3 class="font-bold text-slate-900 text-sm">主/次要工項與 S-Curve 曲線</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">支援次要子項目收合/展開、開會直接拖曳排序與安插臨時工項，自動繪製預計 vs. 實際雙曲線。</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">📦</div>
+        <h3 class="font-bold text-slate-900 text-sm">現場進料統計與單據 ZIP 打包</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">快速登記鋼筋、混凝土、油漆數量自動累計加總，送貨單拍照存證並一鍵批次打包下載。</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">📑</div>
+        <h3 class="font-bold text-slate-900 text-sm">一鍵匯出原生 Excel 進度報表</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">自動產出含大綱折疊層級的 .xlsx 進度總表與施工工作狀況日誌，開會提報業主最專業。</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">💰</div>
+        <h3 class="font-bold text-slate-900 text-sm">合約產值與訂金餘額即時算</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">自動依完工比例換算已完成工程產值、扣除已收訂金與 10% 保留款，請款金額零誤差。</p>
+      </div>
+    </div>
+
+    <!-- 免費版 vs PRO 方案對照表 -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">方案權益比較（登入後即可免費試用）</h3>
+          <p class="text-xs text-slate-500">先註冊免費體驗，確認合用再隨時升級 PRO 專業版</p>
+        </div>
+        <button type="button" onclick="openAuthModal()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2 rounded-lg transition">
+          立即註冊體驗 ➔
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <p class="font-bold text-sm text-slate-800">🆓 免費體驗版（NT$ 0 / 月）</p>
+          <ul class="space-y-1.5 text-slate-600">
+            <li>✓ 獨立工地案場管理（限 1 個案場）</li>
+            <li>✓ 全案工期倒數與 S-Curve 進度曲線</li>
+            <li>✓ 現場快速進料記帳（上限 20 筆）</li>
+            <li>✓ 進料明細 CSV 匯出（限前 10 筆）</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50/70 border-2 border-amber-400 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-sm text-amber-950">★ PRO 專業訂閱版（NT$ 490 / 月）</p>
+            <span class="pro-badge text-white text-[10px] font-bold px-2 py-0.5 rounded-full">營造廠推薦</span>
+          </div>
+          <ul class="space-y-1.5 text-slate-700 font-medium">
+            <li>✓ <strong>無上限</strong>多工地案場切換與管理</li>
+            <li>✓ <strong>無上限</strong>現場進料記帳與送貨單拍照存證</li>
+            <li>✓ 送貨單照片一鍵<strong>批次打包 ZIP 下載</strong></li>
+            <li>✓ 次要工程<strong>拖曳排序、安插臨時工項與施工日誌</strong></li>
+            <li>✓ 完整匯出<strong>原生 .xlsx 折疊進度報表</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 登入後才解鎖顯示的工地管理主系統工作區 -->
+  <!-- ===================================================================== -->
+  <main id="authenticatedAppMain" class="hidden max-w-5xl mx-auto px-4 pt-5 space-y-4">
 
     <!-- 單一裝置限制：遭其他裝置強制登出警告橫幅 -->
     <section id="kickedOutBanner" class="hidden bg-rose-600 text-white rounded-xl p-4 shadow-md border border-rose-700">
@@ -101,17 +218,6 @@
       </div>
       <button type="button" onclick="openUpgradeModal('重新續訂 PRO 專業版')" class="text-xs bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">
         立即前往續訂
-      </button>
-    </section>
-
-    <!-- 未登入提醒橫幅 -->
-    <section id="guestTipBanner" class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-      <div class="flex items-center gap-2 text-xs text-amber-900">
-        <span class="text-base">☁️</span>
-        <span>登入帳號可享<strong>雲端資料同步</strong>！為保護資料隱私，同一帳號僅限<strong>單一裝置登入</strong>（新裝置登入時，舊裝置將自動強制登出）。</span>
-      </div>
-      <button type="button" onclick="openAuthModal()" class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded-lg transition">
-        立即登入 / 註冊
       </button>
     </section>
 
@@ -486,6 +592,12 @@
 
   </main>
 
+  <!-- 全站正式版權與智慧財產權宣告頁尾 -->
+  <footer class="max-w-5xl mx-auto px-4 pt-6 pb-4 text-center text-[11px] text-slate-400 space-y-1 border-t border-slate-200/80 mt-6">
+    <p class="font-semibold text-slate-500">© 2026 築帳通 CivilCost 版權所有｜All Rights Reserved.</p>
+    <p>本系統受著作權法保護，未經正式書面授權，嚴禁重製、擷取畫面逆向仿製、轉售或用於任何未經許可之商業用途。</p>
+  </footer>
+
   <!-- 視窗 I：快速編輯「已收訂金」與檢視尚未請款合約餘額 -->
   <div id="depositModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -640,7 +752,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">雲端帳號登入與同步</h3>
+          <h3 class="text-lg font-bold text-slate-900">雲端帳號登入與免費註冊</h3>
           <p class="text-xs text-slate-500 mt-0.5">單一裝置登入保護：同時僅限 1 台裝置在線使用</p>
         </div>
         <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
@@ -693,7 +805,7 @@
         <p id="authErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 p-2 rounded-lg border border-rose-200"></p>
 
         <button type="submit" id="authSubmitBtn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 rounded-xl text-sm shadow transition">
-          登入並同步雲端資料
+          登入並進入工地管理系統
         </button>
       </form>
     </div>
@@ -848,7 +960,7 @@
     </div>
   </div>
 
-  <!-- 視窗 B：開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表（支援次要項目預設收合/展開 ＋ 右上方搜尋定位） -->
+  <!-- 視窗 B：開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表（次要項目預設收合/展開） -->
   <div id="progressModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -870,7 +982,6 @@
               ✕
             </button>
 
-            <!-- 搜尋結果下拉清單（點擊自動展開該主工項並平滑捲動定位） -->
             <div id="progressJumpResultsBox" class="hidden absolute right-0 mt-1.5 w-80 max-w-[88vw] bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-64 overflow-y-auto divide-y divide-slate-100">
             </div>
           </div>
@@ -894,7 +1005,7 @@
     </div>
   </div>
 
-  <!-- 視窗 C：編輯單筆現場記帳明細（日期、名稱、規格、數量、單位、送貨單照片） -->
+  <!-- 視窗 C：編輯單筆現場記帳明細 -->
   <div id="editExpenseModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1010,7 +1121,7 @@
 
         <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900 space-y-1">
           <p class="font-bold">📌 自動續訂與單機安全說明：</p>
-          <p class="leading-relaxed">1. 請先點擊右上角「登入 / 註冊同步」登入您的帳號。</p>
+          <p class="leading-relaxed">1. 請先點擊右上角「登入 / 免費註冊」登入您的帳號。</p>
           <p class="leading-relaxed">2. 前往 Portaly 訂閱頁結帳時，請填寫<strong>與您登入相同的 Email</strong>，系統將依您的會員信箱自動開通權限。</p>
           <p class="leading-relaxed">3. 為保障隱私，<strong>每個付費帳號僅限 1 台裝置同時登入</strong>；若在其他手機或電腦登入，前一台裝置會立即自動登出。</p>
         </div>
@@ -1048,7 +1159,7 @@
     </div>
   </div>
 
-  <!-- Firebase SDK 與單一裝置登入控制（最新裝置搶佔主控權 + 自動踢除舊裝置） -->
+  <!-- Firebase SDK 與單一裝置登入控制 ＋ 未登入保護門檻切換 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -1115,14 +1226,32 @@
 
     window.dismissKickedBanner = function() {
       const banner = document.getElementById("kickedOutBanner");
+      const landingBanner = document.getElementById("landingKickedBanner");
       if (banner) banner.classList.add("hidden");
+      if (landingBanner) landingBanner.classList.add("hidden");
     };
 
     function showKickedBanner() {
       const banner = document.getElementById("kickedOutBanner");
-      if (banner) {
-        banner.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      const landingBanner = document.getElementById("landingKickedBanner");
+      if (banner) banner.classList.remove("hidden");
+      if (landingBanner) landingBanner.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleAppAccessByAuth(isLoggedIn) {
+      const landingWall = document.getElementById("publicLandingWall");
+      const appMain = document.getElementById("authenticatedAppMain");
+      const resetDemoBtn = document.getElementById("resetDemoBtn");
+
+      if (isLoggedIn) {
+        if (landingWall) landingWall.classList.add("hidden");
+        if (appMain) appMain.classList.remove("hidden");
+        if (resetDemoBtn) resetDemoBtn.classList.remove("hidden");
+      } else {
+        if (landingWall) landingWall.classList.remove("hidden");
+        if (appMain) appMain.classList.add("hidden");
+        if (resetDemoBtn) resetDemoBtn.classList.add("hidden");
       }
     }
 
@@ -1140,7 +1269,7 @@
         badge.textContent = text || "⚠️ 同步異常";
       } else {
         badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-white/90 text-slate-800 border border-amber-700/30 font-semibold shadow-2xs";
-        badge.textContent = text || "💻 單機模式（未登入）";
+        badge.textContent = text || "🔒 尚未登入";
       }
     }
 
@@ -1171,7 +1300,6 @@
       window.currentFirebaseUser = user;
       const openBtn = document.getElementById("openAuthBtn");
       const userBar = document.getElementById("userAccountBar");
-      const guestBanner = document.getElementById("guestTipBanner");
 
       if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
@@ -1180,10 +1308,10 @@
 
       if (user) {
         window.dismissKickedBanner();
+        toggleAppAccessByAuth(true);
         openBtn.classList.add("hidden");
         userBar.classList.remove("hidden");
         userBar.classList.add("flex");
-        guestBanner.classList.add("hidden");
         document.getElementById("userEmailDisplay").textContent = user.displayName || user.email;
 
         updateSyncBadge("syncing", "🔄 驗證裝置與載入帳本...");
@@ -1194,13 +1322,17 @@
           const snap = await getDoc(docRef);
 
           if (!snap.exists()) {
-            await setDoc(docRef, {
+            const initPayload = {
               ...window.workspaceState,
+              isPro: false,
+              proExpireAt: "",
+              subscriptionStatus: "free",
               activeSessionId: mySessionId,
               sessionUpdatedAt: new Date().toISOString(),
               userEmail: user.email || "",
               updatedAt: new Date().toISOString()
-            });
+            };
+            await setDoc(docRef, initPayload);
             isSessionValidated = true;
             isClaimingSession = false;
           } else if (isClaimingSession) {
@@ -1253,11 +1385,11 @@
       } else {
         isSessionValidated = false;
         isClaimingSession = false;
+        toggleAppAccessByAuth(false);
         openBtn.classList.remove("hidden");
         userBar.classList.add("hidden");
         userBar.classList.remove("flex");
-        guestBanner.classList.remove("hidden");
-        updateSyncBadge("offline", "💻 單機模式（未登入）");
+        updateSyncBadge("offline", "🔒 尚未登入");
       }
     });
 
@@ -1269,8 +1401,10 @@
       updateSyncBadge("syncing", "🔄 儲存至雲端...");
       try {
         const docRef = doc(db, "users", user.uid, "workspace", "main_workspace");
+        // 安全防護：前端寫入時不覆寫 isPro / proExpireAt / subscriptionStatus，避免觸發 Firestore 安全規則阻擋
+        const { isPro, proExpireAt, subscriptionStatus, ...safeWorkspaceFields } = wsData;
         await setDoc(docRef, {
-          ...wsData,
+          ...safeWorkspaceFields,
           activeSessionId: mySessionId,
           userEmail: user.email || "",
           updatedAt: new Date().toISOString()
@@ -1304,12 +1438,12 @@
       if (mode === "login") {
         loginBtn.className = "py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition";
         regBtn.className = "py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition";
-        submitBtn.textContent = "登入並同步雲端資料";
+        submitBtn.textContent = "登入並進入工地管理系統";
         forgotBtn.classList.remove("hidden");
       } else {
         regBtn.className = "py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition";
         loginBtn.className = "py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition";
-        submitBtn.textContent = "建立新帳號並上傳目前資料";
+        submitBtn.textContent = "建立新帳號並進入系統";
         forgotBtn.classList.add("hidden");
       }
     };
@@ -1395,14 +1529,27 @@
     };
   </script>
 
-  <!-- 核心業務邏輯（進度編輯表次要子項目預設收合／展開 ＋ 搜尋自動展開定位） -->
+  <!-- 核心業務邏輯 ＋ 基本防複製快捷鍵保護 -->
   <script>
-    const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v17";
+    // 阻擋常見檢視原始碼與開發者工具快捷鍵，提高一般人隨手複製門檻
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "F12") {
+        e.preventDefault();
+        return false;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["I", "J", "C", "i", "j", "c"].includes(e.key)) {
+        e.preventDefault();
+        return false;
+      }
+      if ((e.ctrlKey || e.metaKey) && ["u", "U", "s", "S"].includes(e.key)) {
+        e.preventDefault();
+        return false;
+      }
+    });
 
-    // Portaly 數位商品每月自動續訂結帳網址
+    const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v17";
     const PORTALY_SUBSCRIBE_URL = "https://portaly.cc/yz-85208/product/OpEWzCETD6YPyZ5qVVvy";
 
-    // 免費版功能額度上限設定
     const FREE_MAX_PROJECTS = 1;
     const FREE_MAX_EXPENSES = 20;
     const FREE_MAX_CSV_ROWS = 10;
@@ -1547,7 +1694,6 @@
       const resultsBox = document.getElementById("progressJumpResultsBox");
       if (resultsBox) resultsBox.classList.add("hidden");
 
-      // 若跳轉目標是次要項目且目前為收合狀態，先自動展開該主工項
       if (sIdx >= 0 && tempProgressWbsList[wIdx] && !tempProgressWbsList[wIdx].modalExpanded) {
         if (!isProActive()) {
           openUpgradeModal("展開次要工程子項目與施工工作狀況日誌");
@@ -2405,7 +2551,7 @@
       });
     }
 
-    /* ========= 原生 .xlsx（ExcelJS）匯出：移除「含幾項次要子項目」文字，並刪除「預算權重佔比」欄位 ========= */
+    /* ========= 原生 .xlsx（ExcelJS）匯出 ========= */
     async function exportProgressAndLogExcel() {
       if (typeof ExcelJS === "undefined") {
         alert("Excel 報表產生器載入中，請稍候 2 秒再點擊一次。");
@@ -2421,7 +2567,7 @@
       const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
 
       const wb = new ExcelJS.Workbook();
-      wb.creator = "築帳通 CivilCost";
+      wb.creator = "築帳通 CivilCost © 2026 版權所有";
       wb.created = new Date();
 
       const fontBase = { name: "Microsoft JhengHei", size: 10, color: { argb: "FF1E293B" } };
@@ -2466,8 +2612,8 @@
       const r1 = ws1.getRow(1);
       r1.height = 28;
       const c1 = ws1.getCell("A1");
-      c1.value = "【築帳通 CivilCost — 主要工程項目進度表】";
-      c1.font = { name: "Microsoft JhengHei", size: 12, bold: true, color: { argb: "FF0F172A" } };
+      c1.value = "【築帳通 CivilCost — 主要工程項目進度表】 © 2026 築帳通 CivilCost 版權所有";
+      c1.font = { name: "Microsoft JhengHei", size: 11, bold: true, color: { argb: "FF0F172A" } };
       c1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDE68A" } };
       c1.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
@@ -2621,8 +2767,8 @@
       const s2r1 = ws2.getRow(1);
       s2r1.height = 28;
       const s2c1 = ws2.getCell("A1");
-      s2c1.value = "【築帳通 CivilCost — 施工工作狀況日誌明細表】";
-      s2c1.font = { name: "Microsoft JhengHei", size: 12, bold: true, color: { argb: "FF0F172A" } };
+      s2c1.value = "【築帳通 CivilCost — 施工工作狀況日誌明細表】 © 2026 築帳通 CivilCost 版權所有";
+      s2c1.font = { name: "Microsoft JhengHei", size: 11, bold: true, color: { argb: "FF0F172A" } };
       s2c1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDE68A" } };
       s2c1.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
 
@@ -4106,10 +4252,9 @@
       renderAll();
     }
 
-    /* ========= 開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表（支援次要項目收合/展開） ========= */
+    /* ========= 開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表（次要項目預設收合/展開） ========= */
     function openProgressModal() {
       const proj = getCurrentProject();
-      // 打開編輯表時，所有主要工程的次要子項目預設為收合狀態（modalExpanded: false）
       tempProgressWbsList = JSON.parse(JSON.stringify(proj.wbsBudgets)).map(w => ({
         ...w,
         modalExpanded: false
@@ -4226,7 +4371,6 @@
         const subs = w.subItems || [];
         const isExpanded = Boolean(w.modalExpanded);
 
-        // 主工項標題旁的展開／收合次要項目按鈕（與第二張圖視覺一致）
         const toggleBtnHtml = subs.length > 0
           ? '<button type="button" onclick="toggleProgressSubItems(' + idx + ')" class="text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-2.5 py-0.5 rounded-md transition flex items-center gap-1 shadow-2xs">' +
               (!proOk
@@ -4252,7 +4396,7 @@
               '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200">' +
                 '<input type="date" value="' + escapeHtmlAttr(lg.date || "") + '" onchange="updateSubWorkLogField(' + idx + ', ' + sIdx + ', ' + lIdx + ', \'date\', this.value)" class="border border-slate-300 rounded px-2 py-1 text-[11px] bg-white sm:w-36 shrink-0">' +
                 '<input type="text" value="' + escapeHtmlAttr(lg.content || "") + '" oninput="updateSubWorkLogField(' + idx + ', ' + sIdx + ', ' + lIdx + ', \'content\', this.value)" placeholder="輸入該日／期間施工工作內容（如：B區基坑開挖、抽水機架設）" class="flex-1 border border-slate-300 rounded px-2.5 py-1 text-[11px] bg-white focus:border-amber-500 focus:outline-none">' +
-                '<button type="button" onclick="removeSubWorkLog(' + idx + ', ' + sIdx + ', ' + lIdx + ')" title="刪除此筆施工紀錄" class="text-[11px] text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded font-bold self-end sm:self-center">✕</button>' +
+                '<button type="button" onclick="removeSubWorkLog(' + idx + ', ' + sIdx + ', ' + lIdx + ')" title="刪除此筆施工紀錄" class="text-xs text-rose-500 hover:text-rose-700 px-2 py-1 self-end sm:self-center">✕</button>' +
               '</div>'
             ).join("");
 
@@ -4262,75 +4406,70 @@
               'ondragleave="handleSubDragLeave(event)" ' +
               'ondrop="handleSubDrop(event, \'progress\', ' + idx + ', ' + sIdx + ')" ' +
               'ondragend="handleSubDragEnd()" ' +
-              'class="sub-item-card bg-white p-3 rounded-lg border border-slate-200 ml-3 space-y-2.5 transition">' +
+              'class="sub-item-card bg-white p-2.5 rounded-lg border border-slate-200 ml-3 space-y-2 transition">' +
               '<div class="flex flex-wrap items-center justify-between gap-2">' +
                 '<div class="flex items-center gap-1.5 flex-1 min-w-[200px]">' +
-                  '<span ontouchstart="handleSubTouchStart(event, \'progress\', ' + idx + ', ' + sIdx + ')" ontouchmove="handleSubTouchMove(event)" ontouchend="handleSubTouchEnd(event)" title="按住上下拖曳調整工項順序" class="drag-handle text-slate-400 hover:text-amber-600 font-bold px-1.5 py-0.5 rounded bg-slate-100 hover:bg-amber-50 select-none text-xs">⋮⋮</span>' +
-                  '<input type="text" id="subNameInput_' + idx + '_' + sIdx + '" value="' + escapeHtmlAttr(sub.name) + '" oninput="updateProgressSubName(' + idx + ', ' + sIdx + ', this.value)" placeholder="輸入次要工作項目名稱（如：1.1a 臨時抽水與護坡）" class="flex-1 text-xs font-bold text-slate-800 border border-slate-200 hover:border-slate-300 focus:border-amber-500 focus:outline-none rounded px-2 py-1 bg-slate-50/60 focus:bg-white">' +
+                  '<span ontouchstart="handleSubTouchStart(event, \'progress\', ' + idx + ', ' + sIdx + ')" ontouchmove="handleSubTouchMove(event)" ontouchend="handleSubTouchEnd(event)" title="按住上下拖曳調整次要項目順序" class="drag-handle text-slate-400 hover:text-amber-600 font-bold px-1 select-none text-sm">⋮⋮</span>' +
+                  '<span class="text-[11px] font-bold text-slate-400">↳</span>' +
+                  '<input type="text" id="subNameInput_' + idx + '_' + sIdx + '" value="' + escapeHtmlAttr(sub.name) + '" oninput="updateProgressSubName(' + idx + ', ' + sIdx + ', this.value)" placeholder="輸入次要工項名稱（如：1.3 臨時排水溝）" class="flex-1 text-xs font-bold text-slate-800 border border-slate-200 hover:border-slate-300 focus:border-amber-500 rounded px-2 py-1 bg-slate-50/70 focus:bg-white focus:outline-none">' +
                 '</div>' +
-                '<div class="flex items-center gap-1.5 text-[11px] flex-wrap">' +
-                  '<label class="text-sky-700 font-bold">完成度% ' +
-                    '<input type="number" id="subActPct_' + idx + '_' + sIdx + '" value="' + ev.pct + '" min="0" max="100" step="0.01" oninput="onSubPctManualChange(' + idx + ', ' + sIdx + ', this.value)" class="w-16 border border-sky-400 rounded px-1.5 py-0.5 text-center">' +
-                  '</label>' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="text-[11px] text-slate-500">完成度</span>' +
+                  '<input id="subActPct_' + idx + '_' + sIdx + '" type="number" min="0" max="100" step="0.01" value="' + ev.pct + '" oninput="onSubPctInput(' + idx + ', ' + sIdx + ')" class="w-16 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold text-right bg-slate-50">' +
+                  '<span class="text-[11px] text-slate-500">%</span>' +
                   '<span id="subStatusBadge_' + idx + '_' + sIdx + '">' + renderScheduleStatusBadge(ev, true) + '</span>' +
-                  '<button type="button" onclick="removeProgressSubItem(' + idx + ', ' + sIdx + ')" title="刪除此次要工項" class="text-[11px] text-rose-400 hover:text-rose-600 px-1.5 py-0.5 rounded">✕</button>' +
+                  '<button type="button" onclick="insertProgressSubItemAt(' + idx + ', ' + (sIdx + 1) + ')" title="在此工項下方直接插入臨時工項" class="text-[10px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2 py-0.5 rounded transition whitespace-nowrap">↳+ 插入工項</button>' +
+                  '<button type="button" onclick="removeProgressSubItem(' + idx + ', ' + sIdx + ')" title="刪除此筆次要工項" class="text-xs text-rose-400 hover:text-rose-600 px-1">✕</button>' +
                 '</div>' +
               '</div>' +
 
               '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">' +
-                '<div><span class="text-slate-400 block">計劃起</span><input type="date" id="subPlanStart_' + idx + '_' + sIdx + '" value="' + (sub.plannedStart || "") + '" onchange="recalcSubRow(' + idx + ', ' + sIdx + ')" class="w-full border border-slate-200 rounded px-1.5 py-1"></div>' +
-                '<div><span class="text-slate-400 block">計劃迄</span><input type="date" id="subPlanEnd_' + idx + '_' + sIdx + '" value="' + (sub.plannedEnd || "") + '" onchange="recalcSubRow(' + idx + ', ' + sIdx + ')" class="w-full border border-slate-200 rounded px-1.5 py-1"></div>' +
-                '<div><span class="text-sky-600 block">實際起</span><input type="date" id="subActStart_' + idx + '_' + sIdx + '" value="' + (sub.actualStart || "") + '" onchange="recalcSubRow(' + idx + ', ' + sIdx + ')" class="w-full border border-sky-200 rounded px-1.5 py-1"></div>' +
-                '<div><span class="text-sky-600 block">實際迄</span><input type="date" id="subActEnd_' + idx + '_' + sIdx + '" value="' + (sub.actualEnd || "") + '" onchange="recalcSubRow(' + idx + ', ' + sIdx + ')" class="w-full border border-sky-200 rounded px-1.5 py-1"></div>' +
+                '<div><label class="block text-slate-400 mb-0.5">計劃開工</label><input type="date" id="subPlanStart_' + idx + '_' + sIdx + '" value="' + (sub.plannedStart || "") + '" onchange="onSubDateChange(' + idx + ', ' + sIdx + ')" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px]"></div>' +
+                '<div><label class="block text-slate-400 mb-0.5">計劃完工</label><input type="date" id="subPlanEnd_' + idx + '_' + sIdx + '" value="' + (sub.plannedEnd || "") + '" onchange="onSubDateChange(' + idx + ', ' + sIdx + ')" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px]"></div>' +
+                '<div><label class="block text-sky-700 font-semibold mb-0.5">實際開工</label><input type="date" id="subActStart_' + idx + '_' + sIdx + '" value="' + (sub.actualStart || "") + '" onchange="onSubDateChange(' + idx + ', ' + sIdx + ')" class="w-full border border-sky-300 bg-sky-50/40 rounded px-2 py-1 text-[11px]"></div>' +
+                '<div><label class="block text-emerald-700 font-semibold mb-0.5">實際完工</label><input type="date" id="subActEnd_' + idx + '_' + sIdx + '" value="' + (sub.actualEnd || "") + '" onchange="onSubDateChange(' + idx + ', ' + sIdx + ')" class="w-full border border-emerald-300 bg-emerald-50/40 rounded px-2 py-1 text-[11px]"></div>' +
               '</div>' +
 
-              '<div class="pt-2 border-t border-dashed border-slate-200 space-y-1.5">' +
+              '<div class="pt-2 border-t border-slate-100 space-y-1.5">' +
                 '<div class="flex items-center justify-between">' +
-                  '<span class="text-[11px] font-bold text-amber-800">📝 期間施工工作狀況紀錄（日期 ／ 工作內容）</span>' +
+                  '<span class="text-[11px] font-bold text-slate-600">📝 期間施工工作狀況日誌（支援多日工作內容登記）</span>' +
                   '<button type="button" onclick="addSubWorkLog(' + idx + ', ' + sIdx + ')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2.5 py-0.5 rounded-md transition">' +
                     '+ 新增工作紀錄' +
                   '</button>' +
                 '</div>' +
                 '<div class="space-y-1.5">' +
-                  (logRowsHtml || '<p class="text-[11px] text-slate-400 py-0.5">尚無工作紀錄，可點右上角「+ 新增工作紀錄」填寫施工日期與內容</p>') +
+                  (logRowsHtml || '<p class="text-[10px] text-slate-400">尚未新增施工日誌，點右側「+ 新增工作紀錄」可填寫每日或階段工作進度</p>') +
                 '</div>' +
-              '</div>' +
-
-              '<div class="pt-1.5 border-t border-slate-100 flex justify-end">' +
-                '<button type="button" onclick="insertProgressSubItemAt(' + idx + ', ' + (sIdx + 1) + ')" class="text-[11px] text-amber-800 hover:text-amber-950 bg-amber-50/80 hover:bg-amber-100 border border-amber-300 font-bold px-2.5 py-0.5 rounded-md transition">' +
-                  '↳+ 在此項下方安插臨時工項' +
-                '</button>' +
               '</div>' +
             '</div>';
           }).join("");
 
-          subHtml = '<div class="pt-2 border-t border-slate-200/80 space-y-2.5">' + topInsertBar + cardsHtml + '</div>';
+          subHtml = topInsertBar + cardsHtml;
         }
 
         const mainSummary = getMainItemScheduleSummary(w);
-        const autoHintTag = (subs.length > 0 && proOk)
-          ? '<span class="text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded font-medium">✨ 依子項目自動計算平均</span>'
-          : '';
+        const disableMainDates = subs.length > 0 ? "disabled title='由次要子項目自動推算'" : "";
+        const mainInputStyle = subs.length > 0 ? "bg-slate-100 text-slate-500 cursor-not-allowed" : "bg-white";
 
-        return '<div id="progMainCard_' + idx + '" class="bg-slate-50 p-3 rounded-xl border border-slate-300 space-y-2.5">' +
+        return '<div id="progMainCard_' + idx + '" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5 transition">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
             '<div class="flex items-center gap-2 flex-wrap">' +
-              '<span class="text-xs md:text-sm font-bold text-slate-900">' + w.name + '</span>' +
+              '<span class="font-bold text-xs md:text-sm text-slate-900">' + w.name + '</span>' +
               toggleBtnHtml +
-              autoHintTag +
             '</div>' +
-            '<div class="flex items-center gap-2 text-xs flex-wrap">' +
-              '<label class="text-sky-800 font-bold">完成度% ' +
-                '<input type="number" id="actualInput_' + idx + '" value="' + fmtPct(w.actualPct) + '" min="0" max="100" step="0.01" oninput="onMainPctManualChange(' + idx + ', this.value)" required class="w-16 border border-sky-500 rounded px-1.5 py-1 text-center bg-white transition-colors">' +
-              '</label>' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="text-[11px] text-slate-500">主項完成度</span>' +
+              '<input id="actualInput_' + idx + '" type="number" min="0" max="100" step="0.01" value="' + fmtPct(w.actualPct) + '" ' + (subs.length > 0 ? "readonly" : 'oninput="onMainPctInput(' + idx + ')"') + ' class="w-16 border border-sky-300 rounded px-1.5 py-0.5 text-xs font-extrabold text-right ' + (subs.length > 0 ? 'bg-slate-100 text-slate-600' : 'bg-white text-sky-700') + '">' +
+              '<span class="text-xs font-bold text-slate-600">%</span>' +
               '<span id="mainStatusBadge_' + idx + '">' + renderScheduleStatusBadge(mainSummary, false) + '</span>' +
             '</div>' +
           '</div>' +
-          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">' +
-            '<div><span class="text-slate-500 block">主工項計劃起</span><input type="date" id="mainPlanStart_' + idx + '" value="' + (w.plannedStart || "") + '" onchange="recalcMainRow(' + idx + ')" class="w-full border border-slate-300 rounded px-2 py-1 bg-white"></div>' +
-            '<div><span class="text-slate-500 block">主工項計劃迄</span><input type="date" id="mainPlanEnd_' + idx + '" value="' + (w.plannedEnd || "") + '" onchange="recalcMainRow(' + idx + ')" class="w-full border border-slate-300 rounded px-2 py-1 bg-white"></div>' +
-            '<div><span class="text-sky-700 block">主工項實際起</span><input type="date" id="mainActStart_' + idx + '" value="' + (w.actualStart || "") + '" onchange="recalcMainRow(' + idx + ')" class="w-full border border-sky-300 rounded px-2 py-1 bg-white"></div>' +
-            '<div><span class="text-sky-700 block">主工項實際迄</span><input type="date" id="mainActEnd_' + idx + '" value="' + (w.actualEnd || "") + '" onchange="recalcMainRow(' + idx + ')" class="w-full border border-sky-300 rounded px-2 py-1 bg-white"></div>' +
+
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">' +
+            '<div><label class="block text-[11px] text-slate-500 mb-0.5">計劃開工日</label><input type="date" id="mainPlanStart_' + idx + '" value="' + (w.plannedStart || "") + '" ' + disableMainDates + ' onchange="onMainDateChange(' + idx + ')" class="w-full border border-slate-300 rounded px-2 py-1 text-xs ' + mainInputStyle + '"></div>' +
+            '<div><label class="block text-[11px] text-slate-500 mb-0.5">計劃完工日</label><input type="date" id="mainPlanEnd_' + idx + '" value="' + (w.plannedEnd || "") + '" ' + disableMainDates + ' onchange="onMainDateChange(' + idx + ')" class="w-full border border-slate-300 rounded px-2 py-1 text-xs ' + mainInputStyle + '"></div>' +
+            '<div><label class="block text-[11px] text-sky-700 font-semibold mb-0.5">實際開工日</label><input type="date" id="mainActStart_' + idx + '" value="' + (w.actualStart || "") + '" ' + disableMainDates + ' onchange="onMainDateChange(' + idx + ')" class="w-full border border-sky-300 rounded px-2 py-1 text-xs ' + mainInputStyle + '"></div>' +
+            '<div><label class="block text-[11px] text-emerald-700 font-semibold mb-0.5">實際完工日</label><input type="date" id="mainActEnd_' + idx + '" value="' + (w.actualEnd || "") + '" ' + disableMainDates + ' onchange="onMainDateChange(' + idx + ')" class="w-full border border-emerald-300 rounded px-2 py-1 text-xs ' + mainInputStyle + '"></div>' +
           '</div>' +
           subHtml +
         '</div>';
@@ -4338,6 +4477,10 @@
     }
 
     function addSubWorkLog(wIdx, sIdx) {
+      if (!isProActive()) {
+        openUpgradeModal("施工工作狀況日誌登記");
+        return;
+      }
       syncProgressDomToTempList();
       const sub = tempProgressWbsList[wIdx] && tempProgressWbsList[wIdx].subItems[sIdx];
       if (!sub) return;
@@ -4363,97 +4506,79 @@
       renderProgressModalBody();
     }
 
-    function onMainPctManualChange(idx, val) {
-      if (!tempProgressWbsList[idx]) return;
-      const num = parseFloat(val);
-      tempProgressWbsList[idx].actualPct = fmtPct(Math.min(100, Math.max(0, isNaN(num) ? 0 : num)));
-    }
+    function onSubDateChange(wIdx, sIdx) {
+      const sub = tempProgressWbsList[wIdx].subItems[sIdx];
+      sub.plannedStart = document.getElementById("subPlanStart_" + wIdx + "_" + sIdx).value;
+      sub.plannedEnd = document.getElementById("subPlanEnd_" + wIdx + "_" + sIdx).value;
+      sub.actualStart = document.getElementById("subActStart_" + wIdx + "_" + sIdx).value;
+      sub.actualEnd = document.getElementById("subActEnd_" + wIdx + "_" + sIdx).value;
 
-    function recalcSubRow(idx, sIdx) {
-      const w = tempProgressWbsList[idx];
-      const sub = w && w.subItems[sIdx];
-      if (!sub) return;
-
-      const pStart = document.getElementById("subPlanStart_" + idx + "_" + sIdx).value;
-      const pEnd = document.getElementById("subPlanEnd_" + idx + "_" + sIdx).value;
-      const aStart = document.getElementById("subActStart_" + idx + "_" + sIdx).value;
-      const aEnd = document.getElementById("subActEnd_" + idx + "_" + sIdx).value;
-      const currentPct = parseFloat(document.getElementById("subActPct_" + idx + "_" + sIdx).value) || 0;
-
-      sub.plannedStart = pStart;
-      sub.plannedEnd = pEnd;
-      sub.actualStart = aStart;
-      sub.actualEnd = aEnd;
-
-      const ev = evaluateDateSchedule(pStart, pEnd, aStart, aEnd, currentPct);
+      const ev = evaluateDateSchedule(sub.plannedStart, sub.plannedEnd, sub.actualStart, sub.actualEnd, sub.actualPct);
       sub.actualPct = ev.pct;
 
-      document.getElementById("subActPct_" + idx + "_" + sIdx).value = ev.pct;
-      document.getElementById("subStatusBadge_" + idx + "_" + sIdx).innerHTML = renderScheduleStatusBadge(ev, true);
+      const pctInput = document.getElementById("subActPct_" + wIdx + "_" + sIdx);
+      if (pctInput) pctInput.value = ev.pct;
 
-      updateMainAverageFromSubs(idx);
+      const badgeSpan = document.getElementById("subStatusBadge_" + wIdx + "_" + sIdx);
+      if (badgeSpan) badgeSpan.innerHTML = renderScheduleStatusBadge(ev, true);
+
+      recalcParentFromTempSubs(wIdx);
     }
 
-    function onSubPctManualChange(idx, sIdx, val) {
-      const w = tempProgressWbsList[idx];
-      const sub = w && w.subItems[sIdx];
-      if (!sub) return;
-      const num = parseFloat(val);
-      sub.actualPct = fmtPct(Math.min(100, Math.max(0, isNaN(num) ? 0 : num)));
-      updateMainAverageFromSubs(idx);
+    function onSubPctInput(wIdx, sIdx) {
+      const sub = tempProgressWbsList[wIdx].subItems[sIdx];
+      const val = parseFloat(document.getElementById("subActPct_" + wIdx + "_" + sIdx).value) || 0;
+      sub.actualPct = fmtPct(Math.min(100, Math.max(0, val)));
+      recalcParentFromTempSubs(wIdx);
     }
 
-    function updateMainAverageFromSubs(idx) {
-      const w = tempProgressWbsList[idx];
-      if (!w || !w.subItems || w.subItems.length === 0) return;
+    function recalcParentFromTempSubs(wIdx) {
+      const w = tempProgressWbsList[wIdx];
+      const subs = w.subItems || [];
+      if (subs.length === 0) return;
 
-      let sum = 0;
-      w.subItems.forEach((sub, sIdx) => {
-        const el = document.getElementById("subActPct_" + idx + "_" + sIdx);
-        const val = el ? (parseFloat(el.value) || 0) : (Number(sub.actualPct) || 0);
-        sum += val;
-      });
-      const avg = fmtPct(sum / w.subItems.length);
-      w.actualPct = avg;
+      const sum = subs.reduce((acc, s) => acc + (Number(s.actualPct) || 0), 0);
+      w.actualPct = fmtPct(sum / subs.length);
 
-      const mainInput = document.getElementById("actualInput_" + idx);
-      if (mainInput) {
-        mainInput.value = avg;
-        mainInput.classList.add("bg-amber-100");
-        setTimeout(() => mainInput.classList.remove("bg-amber-100"), 400);
-      }
+      const validPStarts = subs.map(s => s.plannedStart).filter(Boolean).sort();
+      const validPEnds = subs.map(s => s.plannedEnd).filter(Boolean).sort();
+      const validAStarts = subs.map(s => s.actualStart).filter(Boolean).sort();
+      const allCompleted = subs.every(s => Boolean(s.actualEnd));
+      const validAEnds = allCompleted ? subs.map(s => s.actualEnd).filter(Boolean).sort() : [];
 
-      const mainSummary = getMainItemScheduleSummary(w);
-      const mainBadge = document.getElementById("mainStatusBadge_" + idx);
-      if (mainBadge) {
-        mainBadge.innerHTML = renderScheduleStatusBadge(mainSummary, false);
-      }
+      w.plannedStart = validPStarts[0] || "";
+      w.plannedEnd = validPEnds[validPEnds.length - 1] || "";
+      w.actualStart = validAStarts[0] || "";
+      w.actualEnd = allCompleted ? (validAEnds[validAEnds.length - 1] || "") : "";
+
+      document.getElementById("mainPlanStart_" + wIdx).value = w.plannedStart;
+      document.getElementById("mainPlanEnd_" + wIdx).value = w.plannedEnd;
+      document.getElementById("mainActStart_" + wIdx).value = w.actualStart;
+      document.getElementById("mainActEnd_" + wIdx).value = w.actualEnd;
+      document.getElementById("actualInput_" + wIdx).value = w.actualPct;
+
+      const summary = getMainItemScheduleSummary(w);
+      const badgeEl = document.getElementById("mainStatusBadge_" + wIdx);
+      if (badgeEl) badgeEl.innerHTML = renderScheduleStatusBadge(summary, false);
     }
 
-    function recalcMainRow(idx) {
-      const w = tempProgressWbsList[idx];
-      if (!w) return;
+    function onMainDateChange(wIdx) {
+      const w = tempProgressWbsList[wIdx];
+      w.plannedStart = document.getElementById("mainPlanStart_" + wIdx).value;
+      w.plannedEnd = document.getElementById("mainPlanEnd_" + wIdx).value;
+      w.actualStart = document.getElementById("mainActStart_" + wIdx).value;
+      w.actualEnd = document.getElementById("mainActEnd_" + wIdx).value;
 
-      const pStart = document.getElementById("mainPlanStart_" + idx).value;
-      const pEnd = document.getElementById("mainPlanEnd_" + idx).value;
-      const aStart = document.getElementById("mainActStart_" + idx).value;
-      const aEnd = document.getElementById("mainActEnd_" + idx).value;
-      const currentPct = parseFloat(document.getElementById("actualInput_" + idx).value) || 0;
+      const ev = evaluateDateSchedule(w.plannedStart, w.plannedEnd, w.actualStart, w.actualEnd, w.actualPct);
+      w.actualPct = ev.pct;
+      document.getElementById("actualInput_" + wIdx).value = ev.pct;
+      document.getElementById("mainStatusBadge_" + wIdx).innerHTML = renderScheduleStatusBadge(ev, false);
+    }
 
-      w.plannedStart = pStart;
-      w.plannedEnd = pEnd;
-      w.actualStart = aStart;
-      w.actualEnd = aEnd;
-
-      if (!w.subItems || w.subItems.length === 0) {
-        const ev = evaluateDateSchedule(pStart, pEnd, aStart, aEnd, currentPct);
-        w.actualPct = ev.pct;
-        document.getElementById("actualInput_" + idx).value = ev.pct;
-        document.getElementById("mainStatusBadge_" + idx).innerHTML = renderScheduleStatusBadge(ev, false);
-      } else {
-        const mainSummary = getMainItemScheduleSummary(w);
-        document.getElementById("mainStatusBadge_" + idx).innerHTML = renderScheduleStatusBadge(mainSummary, false);
-      }
+    function onMainPctInput(wIdx) {
+      const w = tempProgressWbsList[wIdx];
+      const val = parseFloat(document.getElementById("actualInput_" + wIdx).value) || 0;
+      w.actualPct = fmtPct(Math.min(100, Math.max(0, val)));
     }
 
     function closeProgressModal() {
@@ -4465,33 +4590,37 @@
     function saveProgressSettings(e) {
       e.preventDefault();
       const proj = getCurrentProject();
-
       syncProgressDomToTempList();
-
       tempProgressWbsList.forEach(w => {
         if (!w.isMajor) return;
-        if (Array.isArray(w.subItems)) {
-          w.subItems = w.subItems.filter(sub => (sub.name || "").trim() !== "");
+        const subs = w.subItems || [];
+        if (subs.length > 0) {
+          w.subItems = subs.filter(sub => (sub.name || "").trim() !== "");
           w.subItems.forEach(sub => {
-            sub.name = sub.name.trim();
-            sub.workLogs = (sub.workLogs || []).filter(lg => (lg.content || "").trim() !== "" || (lg.date || "").trim() !== "");
+            if (Array.isArray(sub.workLogs)) {
+              sub.workLogs = sub.workLogs.filter(lg => (lg.content || "").trim() !== "");
+            }
           });
-        }
-        if (w.subItems && w.subItems.length > 0) {
-          const sum = w.subItems.reduce((acc, s) => acc + (Number(s.actualPct) || 0), 0);
-          w.actualPct = fmtPct(sum / w.subItems.length);
+          recalcParentFromTempSubs(tempProgressWbsList.indexOf(w));
+        } else {
+          w.plannedStart = document.getElementById("mainPlanStart_" + tempProgressWbsList.indexOf(w)).value;
+          w.plannedEnd = document.getElementById("mainPlanEnd_" + tempProgressWbsList.indexOf(w)).value;
+          w.actualStart = document.getElementById("mainActStart_" + tempProgressWbsList.indexOf(w)).value;
+          w.actualEnd = document.getElementById("mainActEnd_" + tempProgressWbsList.indexOf(w)).value;
+          const aVal = parseFloat(document.getElementById("actualInput_" + tempProgressWbsList.indexOf(w)).value) || 0;
+          w.actualPct = fmtPct(Math.min(100, Math.max(0, aVal)));
         }
         delete w.modalExpanded;
       });
 
-      proj.wbsBudgets = JSON.parse(JSON.stringify(tempProgressWbsList));
+      proj.wbsBudgets = normalizeWbsList(tempProgressWbsList);
 
       saveState();
       closeProgressModal();
       renderAll();
     }
 
-    /* ========= 現場記帳增删修 ========= */
+    /* ========= 現場快速記帳與單筆編輯 ========= */
     function addExpense(e) {
       e.preventDefault();
       const proj = getCurrentProject();
@@ -4504,8 +4633,10 @@
       const dateVal = document.getElementById("expDate").value || getCurrentLocalDate();
       const nameVal = document.getElementById("expName").value.trim();
       const specVal = document.getElementById("expSpec").value.trim();
-      const qtyVal = Number(document.getElementById("expQty").value);
+      const qtyVal = parseFloat(document.getElementById("expQty").value) || 0;
       const unitVal = document.getElementById("expUnit").value.trim() || "式";
+
+      if (!nameVal || !specVal || qtyVal <= 0) return;
 
       proj.expenses.unshift({
         date: dateVal,
@@ -4513,10 +4644,10 @@
         spec: specVal,
         qty: qtyVal,
         unit: unitVal,
-        photo: pendingNewReceiptPhoto || ""
+        photo: isProActive() ? pendingNewReceiptPhoto : ""
       });
 
-      selectedPhotoIndices = new Set(Array.from(selectedPhotoIndices).map(i => i + 1));
+      selectedPhotoIndices.clear();
 
       document.getElementById("expName").value = "";
       document.getElementById("expSpec").value = "";
@@ -4530,25 +4661,25 @@
 
     function openEditExpenseModal(idx) {
       const proj = getCurrentProject();
-      const item = proj.expenses[idx];
-      if (!item) return;
+      const target = proj.expenses[idx];
+      if (!target) return;
 
       document.getElementById("editExpIndex").value = idx;
-      document.getElementById("editExpDate").value = item.date || getCurrentLocalDate();
-      document.getElementById("editExpName").value = item.name;
-      document.getElementById("editExpSpec").value = item.spec;
-      document.getElementById("editExpQty").value = item.qty;
-      document.getElementById("editExpUnit").value = item.unit || "式";
+      document.getElementById("editExpDate").value = target.date || getCurrentLocalDate();
+      document.getElementById("editExpName").value = target.name || "";
+      document.getElementById("editExpSpec").value = target.spec || "";
+      document.getElementById("editExpQty").value = target.qty || 1;
+      document.getElementById("editExpUnit").value = target.unit || "式";
 
-      pendingEditReceiptPhoto = item.photo || "";
-      const box = document.getElementById("editReceiptPreviewBox");
+      pendingEditReceiptPhoto = target.photo || "";
+      const previewBox = document.getElementById("editReceiptPreviewBox");
       if (pendingEditReceiptPhoto) {
         document.getElementById("editReceiptPreviewImg").src = pendingEditReceiptPhoto;
-        box.classList.remove("hidden");
-        box.classList.add("flex");
+        previewBox.classList.remove("hidden");
+        previewBox.classList.add("flex");
       } else {
-        box.classList.add("hidden");
-        box.classList.remove("flex");
+        previewBox.classList.add("hidden");
+        previewBox.classList.remove("flex");
       }
 
       document.getElementById("editExpenseModal").classList.remove("hidden");
@@ -4570,14 +4701,10 @@
         date: document.getElementById("editExpDate").value || getCurrentLocalDate(),
         name: document.getElementById("editExpName").value.trim(),
         spec: document.getElementById("editExpSpec").value.trim(),
-        qty: Number(document.getElementById("editExpQty").value),
+        qty: parseFloat(document.getElementById("editExpQty").value) || 0,
         unit: document.getElementById("editExpUnit").value.trim() || "式",
-        photo: pendingEditReceiptPhoto || ""
+        photo: isProActive() ? pendingEditReceiptPhoto : (proj.expenses[idx].photo || "")
       };
-
-      if (!pendingEditReceiptPhoto) {
-        selectedPhotoIndices.delete(idx);
-      }
 
       saveState();
       closeEditExpenseModal();
@@ -4588,38 +4715,31 @@
       const proj = getCurrentProject();
       const target = proj.expenses[idx];
       if (!target) return;
-
-      if (confirm("確定要刪除「" + target.name + "（" + target.qty + " " + (target.unit || "式") + "）」這筆現場記帳紀錄嗎？")) {
+      if (confirm("確定要刪除「" + target.name + "（" + target.spec + " / " + target.qty + target.unit + "）」這筆進料明細嗎？")) {
         proj.expenses.splice(idx, 1);
-
-        const nextSelected = new Set();
-        selectedPhotoIndices.forEach(oldIdx => {
-          if (oldIdx < idx) nextSelected.add(oldIdx);
-          else if (oldIdx > idx) nextSelected.add(oldIdx - 1);
-        });
-        selectedPhotoIndices = nextSelected;
-
+        selectedPhotoIndices.clear();
         saveState();
         renderAll();
       }
     }
 
-    /* ========= 圖表與匯出 ========= */
     function renderChart() {
       const proj = getCurrentProject();
       const ctx = document.getElementById("costChart").getContext("2d");
-      const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
-      const labels = majorItems.map(w => w.name.replace(/^[0-9]+\.\s*/, ""));
-      const data = majorItems.map(w => w.budget);
-
       if (chartInstance) chartInstance.destroy();
+
+      const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
+      const labels = majorItems.map(w => w.name.length > 10 ? w.name.slice(0, 10) + "…" : w.name);
+      const dataValues = majorItems.map(w => Math.round(w.budget / 10000));
+      const palette = ["#0f172a", "#0284c7", "#d97706", "#059669", "#6366f1", "#e11d48", "#8b5cf6", "#14b8a6"];
+
       chartInstance = new Chart(ctx, {
         type: "doughnut",
         data: {
           labels,
           datasets: [{
-            data,
-            backgroundColor: ["#0284c7", "#0d9488", "#f59e0b", "#6366f1", "#ec4899", "#8b5cf6"],
+            data: dataValues,
+            backgroundColor: majorItems.map((_, i) => palette[i % palette.length]),
             borderWidth: 2,
             borderColor: "#ffffff"
           }]
@@ -4631,7 +4751,7 @@
             legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } },
             tooltip: {
               callbacks: {
-                label: (c) => " " + c.label + "：NT$ " + (c.raw / 10000).toFixed(1) + " 萬"
+                label: (context) => " " + context.label + "：" + context.raw.toLocaleString() + " 萬元"
               }
             }
           }
@@ -4642,22 +4762,23 @@
     function exportCSV() {
       const proj = getCurrentProject();
       const proOk = isProActive();
-      const rows = proOk ? proj.expenses : proj.expenses.slice(0, FREE_MAX_CSV_ROWS);
+      const rowsToExport = proOk ? proj.expenses : proj.expenses.slice(0, FREE_MAX_CSV_ROWS);
 
-      let csv = "\uFEFF日期,名稱,規格,數量,單位,是否附送貨單照片\n";
-      rows.forEach(e => {
-        csv += '"' + (e.date || "") + '","' + e.name + '","' + e.spec + '",' + e.qty + ',"' + (e.unit || "式") + '","' + (e.photo ? "有" : "無") + '"\n';
+      let csv = "\uFEFF日期,名稱,規格,數量,單位,是否已附單據照片\n";
+      rowsToExport.forEach(e => {
+        csv += '"' + (e.date || "-") + '","' + e.name + '","' + e.spec + '",' + e.qty + ',"' + (e.unit || "式") + '","' + (e.photo ? "有" : "無") + '"\n';
       });
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = proj.projectName + (proOk ? "_完整進料明細.csv" : "_前10筆試用明細.csv");
+      a.download = sanitizeFilename(proj.projectName) + "_進料數量明細" + (proOk ? "_完整版" : "_免費版前10筆") + ".csv";
       a.click();
+      URL.revokeObjectURL(url);
 
       if (!proOk && proj.expenses.length > FREE_MAX_CSV_ROWS) {
         setTimeout(() => {
-          openUpgradeModal("匯出全部 " + proj.expenses.length + " 筆進料明細 CSV（免費版限前 " + FREE_MAX_CSV_ROWS + " 筆）");
+          openUpgradeModal("匯出全部進料明細 CSV（免費版僅限前 " + FREE_MAX_CSV_ROWS + " 筆）");
         }, 400);
       }
     }
