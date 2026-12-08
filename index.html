@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>築帳通 CivilCost｜土木營造成本與進度控管系統</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-07EHNS6WLB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-07EHNS6WLB');
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -74,7 +82,6 @@
   <!-- 未登入保護門檻（登入牆首頁：展示核心價值，登入後才解鎖進入工地管理後台） -->
   <!-- ===================================================================== -->
   <section id="publicLandingWall" class="max-w-5xl mx-auto px-4 pt-8 pb-10 space-y-8">
-    <!-- 單一裝置遭強制登出提醒（若在未登入頁面時也顯示） -->
     <div id="landingKickedBanner" class="hidden bg-rose-600 text-white rounded-xl p-4 shadow-md border border-rose-700">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-start gap-2.5">
@@ -90,7 +97,6 @@
       </div>
     </div>
 
-    <!-- 主視覺 Hero 區塊 -->
     <div class="bg-slate-900 text-white rounded-3xl p-7 md:p-10 shadow-xl border border-slate-800 relative overflow-hidden">
       <div class="max-w-2xl space-y-4 relative z-10">
         <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
@@ -118,7 +124,6 @@
       </div>
     </div>
 
-    <!-- 四大核心亮點特色卡 -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
         <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">📊</div>
@@ -145,7 +150,6 @@
       </div>
     </div>
 
-    <!-- 免費版 vs PRO 方案對照表 -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -161,7 +165,7 @@
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <p class="font-bold text-sm text-slate-800">🆓 免費體驗版（NT$ 0 / 月）</p>
           <ul class="space-y-1.5 text-slate-600">
-            <li>✓ 獨立工地案場管理（限 1 個案場）</li>
+            <li>✓ 獨立工地案場管理（限 1 個案場，可自由命名與設定）</li>
             <li>✓ 全案工期倒數與 S-Curve 進度曲線</li>
             <li>✓ 現場快速進料記帳（上限 20 筆）</li>
             <li>✓ 進料明細 CSV 匯出（限前 10 筆）</li>
@@ -189,7 +193,6 @@
   <!-- ===================================================================== -->
   <main id="authenticatedAppMain" class="hidden max-w-5xl mx-auto px-4 pt-5 space-y-4">
 
-    <!-- 單一裝置限制：遭其他裝置強制登出警告橫幅 -->
     <section id="kickedOutBanner" class="hidden bg-rose-600 text-white rounded-xl p-4 shadow-md border border-rose-700">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-start gap-2.5">
@@ -210,7 +213,6 @@
       </div>
     </section>
 
-    <!-- 訂閱已到期警告橫幅 -->
     <section id="expiredSubscriptionBanner" class="hidden bg-rose-50 border border-rose-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
       <div class="flex items-center gap-2 text-xs text-rose-900">
         <span class="text-base">⚠️</span>
@@ -221,7 +223,6 @@
       </button>
     </section>
 
-    <!-- 已完工工項延誤預警橫幅 -->
     <section id="delayAlertBanner" class="hidden bg-rose-50 border-l-4 border-rose-600 rounded-r-xl p-4 shadow-sm">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="flex items-start gap-2.5">
@@ -237,12 +238,17 @@
       </div>
     </section>
 
-    <!-- 多案場獨立選擇器與管理列 -->
+    <!-- 多案場獨立選擇器與管理列（新增主畫面一鍵「✎ 改名」按鈕） -->
     <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 flex-wrap">
         <label class="text-sm font-semibold text-slate-600">工地案場：</label>
-        <select id="projectSelect" onchange="switchProject()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500 max-w-[280px] sm:max-w-xs truncate">
-        </select>
+        <div class="flex items-center gap-1.5">
+          <select id="projectSelect" onchange="switchProject()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500 max-w-[240px] sm:max-w-xs truncate">
+          </select>
+          <button type="button" onclick="renameCurrentProjectPrompt()" title="修改目前案場名稱" class="text-xs bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 border border-slate-300 font-bold px-2.5 py-1.5 rounded-lg transition shrink-0">
+            ✎ 改名
+          </button>
+        </div>
         <button type="button" id="deleteProjectBtn" onclick="deleteCurrentProject()" title="刪除此案場" class="hidden text-xs text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-semibold px-2.5 py-1.5 rounded-lg transition">
           🗑️ 刪除案場
         </button>
@@ -257,7 +263,7 @@
         </button>
       </div>
       <button type="button" onclick="openNewProjectModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-500 text-amber-700 hover:bg-amber-50 transition flex items-center gap-1">
-        + 新增案場 <span id="newProjectProBadge" class="pro-badge text-white text-[10px] px-1.5 py-0.5 rounded">PRO</span>
+        + 新增第2個案場 <span id="newProjectProBadge" class="pro-badge text-white text-[10px] px-1.5 py-0.5 rounded">PRO</span>
       </button>
     </section>
 
@@ -325,7 +331,6 @@
         </div>
       </div>
 
-      <!-- 預計進度 vs. 實際進度 S-Curve 雙曲線圖表 -->
       <div class="pt-3 border-t border-slate-100 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -389,7 +394,7 @@
       </div>
     </section>
 
-    <!-- 中間區塊：主要工程項目（含次要子項目、計劃/實際起迄時間、完成度% 與施工狀況日誌） -->
+    <!-- 中間區塊：主要工程項目 -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div class="md:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
@@ -411,12 +416,9 @@
         </div>
 
         <div id="wbsContainer" class="space-y-4"></div>
-
-        <!-- 非主要工程項目（管銷/利潤/清安費）精簡彙總列 -->
         <div id="nonMajorSummaryBox" class="pt-3 border-t border-slate-200"></div>
       </div>
 
-      <!-- 各工項合約預算結構圓餅圖 -->
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
         <h2 class="font-bold text-sm text-slate-800 mb-2">主要工程合約預算佔比</h2>
         <div class="relative h-52 w-full flex items-center justify-center">
@@ -430,7 +432,7 @@
       </div>
     </section>
 
-    <!-- 現場快速記帳表單（日期、名稱、規格、數量、單位、附送貨單照片） -->
+    <!-- 現場快速記帳表單 -->
     <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
@@ -520,7 +522,7 @@
       </div>
     </section>
 
-    <!-- 採購與進料明細表（含搜尋篩選與材料數量自動加總看板） -->
+    <!-- 採購與進料明細表 -->
     <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -542,7 +544,6 @@
         </div>
       </div>
 
-      <!-- 搜尋與日期區間篩選列 -->
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 space-y-2.5">
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
           <div class="sm:col-span-5 relative">
@@ -562,7 +563,6 @@
           </div>
         </div>
 
-        <!-- 材料累計加總動態看板 -->
         <div class="flex flex-wrap items-center gap-1.5 pt-1">
           <span class="text-[11px] font-bold text-slate-600 mr-1">📊 篩選結果數量累計：</span>
           <div id="materialSummaryContainer" class="flex flex-wrap items-center gap-1.5"></div>
@@ -592,13 +592,12 @@
 
   </main>
 
-  <!-- 全站正式版權與智慧財產權宣告頁尾 -->
   <footer class="max-w-5xl mx-auto px-4 pt-6 pb-4 text-center text-[11px] text-slate-400 space-y-1 border-t border-slate-200/80 mt-6">
     <p class="font-semibold text-slate-500">© 2026 築帳通 CivilCost 版權所有｜All Rights Reserved.</p>
     <p>本系統受著作權法保護，未經正式書面授權，嚴禁重製、擷取畫面逆向仿製、轉售或用於任何未經許可之商業用途。</p>
   </footer>
 
-  <!-- 視窗 I：快速編輯「已收訂金」與檢視尚未請款合約餘額 -->
+  <!-- 視窗 I：快速編輯「已收訂金」 -->
   <div id="depositModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -647,7 +646,7 @@
     </div>
   </div>
 
-  <!-- 視窗 H：新增工地案場視窗（PRO 專屬） -->
+  <!-- 視窗 H：新增工地案場視窗 -->
   <div id="newProjectModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -726,7 +725,7 @@
     </div>
   </div>
 
-  <!-- 視窗 F：單張送貨單 / 簽收單照片放大檢視視窗 -->
+  <!-- 視窗 F：單張送貨單照片放大檢視視窗 -->
   <div id="photoViewerModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-50 p-4" onclick="closePhotoViewer()">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-4 shadow-2xl space-y-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -747,7 +746,7 @@
     </div>
   </div>
 
-  <!-- 視窗 E：雲端帳號登入 / 註冊視窗（含單一裝置登入規則說明） -->
+  <!-- 視窗 E：雲端帳號登入 / 註冊視窗 -->
   <div id="authModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -869,12 +868,12 @@
     </div>
   </div>
 
-  <!-- 視窗 A：設定合約金額、已收訂金、主要工程（支援次要項目「拖曳排序」與「任意位置直接插入」） -->
+  <!-- 視窗 A：設定合約金額、已收訂金、主要工程 -->
   <div id="budgetModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">合約金額、已收訂金與主/次要工程項目設定</h3>
+          <h3 class="text-lg font-bold text-slate-900">案場名稱、合約金額與主/次要工程設定</h3>
           <p class="text-xs text-slate-500 mt-0.5">可直接用左側「⋮⋮」拖曳調整次要項目順序，或點「↳+ 插入」在指定位置安插臨時工項</p>
         </div>
         <button type="button" onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
@@ -960,7 +959,7 @@
     </div>
   </div>
 
-  <!-- 視窗 B：開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表（次要項目預設收合/展開） -->
+  <!-- 視窗 B：開會進度、起迄時間、拖曳安插臨時工項與施工日誌編輯表 -->
   <div id="progressModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -969,7 +968,6 @@
           <p class="text-xs text-slate-500 mt-0.5">點擊主工項旁的「▸ 展開次要項目」可編輯次要進度、拖曳換位或填寫施工日誌</p>
         </div>
 
-        <!-- 右上方搜尋與跳轉定位框 -->
         <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
           <div class="relative flex-1 sm:w-64">
             <input id="progressJumpSearchInput" type="text"
@@ -1081,7 +1079,6 @@
         <button type="button" onclick="closeUpgradeModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
 
-      <!-- 未訂閱 / 已過期視圖 -->
       <div id="upgradeLockedView" class="space-y-4">
         <h3 class="text-lg font-bold text-slate-900">升級解鎖「<span id="modalFeatureName" class="text-amber-600">進階功能</span>」</h3>
         <p class="text-xs text-slate-600 leading-relaxed">
@@ -1138,7 +1135,6 @@
         </div>
       </div>
 
-      <!-- 已訂閱且在有效期限內視圖 -->
       <div id="upgradeActiveView" class="hidden space-y-4">
         <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-center space-y-1.5">
           <span class="text-2xl">🎉</span>
@@ -1322,8 +1318,9 @@
           const snap = await getDoc(docRef);
 
           if (!snap.exists()) {
+            const freshWs = createDefaultWorkspace();
             const initPayload = {
-              ...window.workspaceState,
+              ...freshWs,
               isPro: false,
               proExpireAt: "",
               subscriptionStatus: "free",
@@ -1385,11 +1382,10 @@
       } else {
         isSessionValidated = false;
         isClaimingSession = false;
-        // 清空上一位使用者的本地快取並強制重設為免費版
         try {
           localStorage.removeItem(WORKSPACE_STORAGE_KEY);
+          localStorage.removeItem("civilcost_workspace_v17");
           localStorage.removeItem("civilcost_workspace_v16");
-          localStorage.removeItem("civilcost_workspace_v15");
         } catch (e) {}
         if (window.workspaceState) {
           window.workspaceState.isPro = false;
@@ -1541,7 +1537,7 @@
     };
   </script>
 
-  <!-- 核心業務邏輯 ＋ 基本防複製快捷鍵保護 -->
+  <!-- 核心業務邏輯 -->
   <script>
     document.addEventListener("keydown", function(e) {
       if (e.key === "F12") {
@@ -1558,7 +1554,7 @@
       }
     });
 
-    const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v17";
+    const WORKSPACE_STORAGE_KEY = "civilcost_workspace_v18";
     const PORTALY_SUBSCRIBE_URL = "https://portaly.cc/yz-85208/product/OpEWzCETD6YPyZ5qVVvy";
 
     const FREE_MAX_PROJECTS = 1;
@@ -2858,68 +2854,43 @@
       }
     }
 
+    // 新用戶首次建立的汎用範例案場（不再顯示特定真實業主名稱）
     const defaultProject1 = {
       id: "proj_default_1",
-      projectName: "新應材龍科廠新建工程",
-      startDate: "2026-08-02",
+      projectName: "我的第一個工地案場（點擊「改名」可自訂）",
+      startDate: "2026-12-01",
       baseEndDate: "2027-06-30",
       extraDays: 0,
-      baseContract: 1220690000,
+      baseContract: 50000000,
       extraContract: 0,
       depositAmount: 0,
       wbsBudgets: [
         {
-          name: "1. 土方水保雜項工程（地錨、打樁、開挖、土方、擋土牆）",
-          budget: 202372537,
-          plannedStart: "2026-11-02",
-          plannedEnd: "2026-12-31",
-          actualStart: "2026-11-02",
+          name: "1. 土方與基礎開挖工程",
+          budget: 12000000,
+          plannedStart: "2026-12-01",
+          plannedEnd: "2027-01-31",
+          actualStart: "2026-12-01",
           actualEnd: "",
-          actualPct: 92,
+          actualPct: 45,
           isMajor: true,
           expanded: false,
           subItems: [
             {
-              name: "1.1 土方開挖",
-              plannedStart: "2026-11-02",
-              plannedEnd: "2026-11-26",
-              actualStart: "2026-11-02",
+              name: "1.1 基地放樣與土方開挖",
+              plannedStart: "2026-12-01",
+              plannedEnd: "2026-12-25",
+              actualStart: "2026-12-01",
               actualEnd: "",
-              actualPct: 95,
+              actualPct: 60,
               workLogs: [
-                { date: "2026-11-10", content: "完成表土清除與放樣測量，怪手進場開挖第一階段" },
-                { date: "2026-11-22", content: "B區基坑開挖至設計高程，同步架設點井抽水" }
+                { date: "2026-12-05", content: "完成表土清除與放樣測量，怪手進場開挖第一階段" }
               ]
             },
             {
-              name: "1.2 擋土牆",
-              plannedStart: "2026-11-11",
-              plannedEnd: "2026-11-25",
-              actualStart: "2026-11-12",
-              actualEnd: "2026-11-25",
-              actualPct: 100,
-              workLogs: [
-                { date: "2026-11-15", content: "東側基礎鋼筋綁紮與模板組立完成" },
-                { date: "2026-11-25", content: "擋土牆混凝土澆置與養護完成，拆模檢驗合格" }
-              ]
-            }
-          ]
-        },
-        {
-          name: "2. 地下停車場工程",
-          budget: 82928998,
-          plannedStart: "2026-12-01",
-          plannedEnd: "2027-04-15",
-          actualStart: "",
-          actualEnd: "",
-          actualPct: 0,
-          isMajor: true,
-          expanded: false,
-          subItems: [
-            {
-              name: "2.1 停車格劃線",
-              plannedStart: "2027-04-01",
-              plannedEnd: "2027-04-15",
+              name: "1.2 擋土支撐與基礎打底",
+              plannedStart: "2026-12-26",
+              plannedEnd: "2027-01-31",
               actualStart: "",
               actualEnd: "",
               actualPct: 0,
@@ -2928,22 +2899,10 @@
           ]
         },
         {
-          name: "3. A棟廠辦新建工程",
-          budget: 709570040,
-          plannedStart: "2027-01-10",
-          plannedEnd: "2027-06-30",
-          actualStart: "",
-          actualEnd: "",
-          actualPct: 0,
-          isMajor: true,
-          expanded: false,
-          subItems: []
-        },
-        {
-          name: "4. B/C棟倉庫及警衛室工程",
-          budget: 94865716,
+          name: "2. 結構主體工程（鋼筋、模板、混凝土）",
+          budget: 24000000,
           plannedStart: "2027-02-01",
-          plannedEnd: "2027-06-15",
+          plannedEnd: "2027-04-30",
           actualStart: "",
           actualEnd: "",
           actualPct: 0,
@@ -2952,50 +2911,45 @@
           subItems: []
         },
         {
-          name: "5. 戶外景觀與BIM作業",
-          budget: 25048097,
-          plannedStart: "2026-08-02",
+          name: "3. 裝修與機電設備工程",
+          budget: 9500000,
+          plannedStart: "2027-05-01",
           plannedEnd: "2027-06-30",
-          actualStart: "2026-08-02",
+          actualStart: "",
           actualEnd: "",
-          actualPct: 35,
+          actualPct: 0,
           isMajor: true,
           expanded: false,
           subItems: []
         },
-        { name: "玖、工程品質管理費（含材料試驗）", budget: 5573927, actualPct: 0, isMajor: false, subItems: [] },
-        { name: "拾、職業安全衛生管理費", budget: 4459142, actualPct: 0, isMajor: false, subItems: [] },
-        { name: "拾壹、交通維持.環境保護費", budget: 3344356, actualPct: 0, isMajor: false, subItems: [] },
-        { name: "拾貳、包商利潤及管理費", budget: 89182831, actualPct: 0, isMajor: false, subItems: [] },
-        { name: "拾參、清安費", budget: 3344356, actualPct: 0, isMajor: false, subItems: [] }
+        { name: "肆、工程品質及職業安全衛生管理費", budget: 1500000, actualPct: 0, isMajor: false, subItems: [] },
+        { name: "伍、包商利潤及管理費", budget: 3000000, actualPct: 0, isMajor: false, subItems: [] }
       ],
       expenses: [
-        { date: "2026-11-27", name: "鋼筋", spec: "SD420W #6~#8", qty: 15.6, unit: "噸", photo: "" },
-        { date: "2026-11-26", name: "水泥", spec: "品牌一 卜特蘭I型", qty: 50, unit: "包", photo: "" },
-        { date: "2026-11-25", name: "鋼筋", spec: "SD420W #4~#5", qty: 12.4, unit: "噸", photo: "" },
-        { date: "2026-11-24", name: "油漆", spec: "室外耐候乳膠漆", qty: 20, unit: "桶", photo: "" },
-        { date: "2026-11-20", name: "預拌混凝土", spec: "4000psi", qty: 120, unit: "m³", photo: "" }
+        { date: "2026-12-05", name: "鋼筋", spec: "SD420W #6~#8", qty: 15.6, unit: "噸", photo: "" },
+        { date: "2026-12-04", name: "預拌混凝土", spec: "4000psi", qty: 80, unit: "m³", photo: "" },
+        { date: "2026-12-03", name: "水泥", spec: "卜特蘭I型", qty: 50, unit: "包", photo: "" }
       ]
     };
 
     const defaultProject2 = {
       id: "proj_default_2",
-      projectName: "新竹竹北廠房基礎開挖工程",
-      startDate: "2026-10-01",
-      baseEndDate: "2027-03-31",
+      projectName: "第二案場範例（升級 PRO 解鎖多案場切換）",
+      startDate: "2026-12-15",
+      baseEndDate: "2027-05-31",
       extraDays: 0,
       baseContract: 28000000,
-      extraContract: 1200000,
+      extraContract: 0,
       depositAmount: 0,
       wbsBudgets: [
         {
           name: "1. 連續壁與安全支撐工程",
           budget: 14500000,
-          plannedStart: "2026-10-01",
-          plannedEnd: "2026-12-15",
-          actualStart: "2026-10-01",
+          plannedStart: "2026-12-15",
+          plannedEnd: "2027-02-28",
+          actualStart: "",
           actualEnd: "",
-          actualPct: 75,
+          actualPct: 0,
           isMajor: true,
           expanded: false,
           subItems: []
@@ -3003,8 +2957,8 @@
         {
           name: "2. 基地土方開挖與外運",
           budget: 11200000,
-          plannedStart: "2026-12-16",
-          plannedEnd: "2027-03-31",
+          plannedStart: "2027-03-01",
+          plannedEnd: "2027-05-31",
           actualStart: "",
           actualEnd: "",
           actualPct: 0,
@@ -3014,10 +2968,7 @@
         },
         { name: "參、品管及職安管理費", budget: 2300000, actualPct: 0, isMajor: false, subItems: [] }
       ],
-      expenses: [
-        { date: "2026-11-22", name: "H型鋼", spec: "H350x350", qty: 28, unit: "噸", photo: "" },
-        { date: "2026-11-18", name: "預拌混凝土", spec: "3500psi 水中混凝土", qty: 85, unit: "m³", photo: "" }
-      ]
+      expenses: []
     };
 
     function createDefaultWorkspace() {
@@ -3204,6 +3155,22 @@
       }
     }
 
+    // 主畫面一鍵修改目前案場名稱（免費版與 PRO 版皆可隨時自訂）
+    function renameCurrentProjectPrompt() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const newName = prompt("請輸入新的工地案場名稱：", proj.projectName);
+      if (newName === null) return;
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        alert("案場名稱不能為空白喔！");
+        return;
+      }
+      proj.projectName = trimmed;
+      saveState();
+      renderAll();
+    }
+
     function renderProjectSelector() {
       const select = document.getElementById("projectSelect");
       const delBtn = document.getElementById("deleteProjectBtn");
@@ -3239,7 +3206,7 @@
 
       if (targetIdx > 0 && !isProActive()) {
         select.value = ws.projects[0].id;
-        openUpgradeModal("多工地案場獨立切換與管理（免費版限 1 案場）");
+        openUpgradeModal("管理第 2 個以上工地案場（免費版限 1 個案場）");
         return;
       }
 
@@ -3253,7 +3220,7 @@
 
     function openNewProjectModal() {
       if (!isProActive()) {
-        openUpgradeModal("新增多個獨立工地案場（免費版限 1 案場）");
+        openUpgradeModal("新增第 2 個獨立工地案場（免費版限 1 個案場，可點「✎ 改名」自訂目前案場）");
         return;
       }
       document.getElementById("newProjNameInput").value = "";
@@ -3585,7 +3552,7 @@
     }
 
     function computeScheduleInfo(startStr, baseEndStr, extraDaysVal) {
-      const startDt = parseLocalDateObj(startStr) || new Date(2026, 7, 2);
+      const startDt = parseLocalDateObj(startStr) || new Date(2026, 11, 1);
       const baseEndDt = parseLocalDateObj(baseEndStr) || new Date(2027, 5, 30);
       const extraDays = Number(extraDaysVal) || 0;
 
@@ -4441,13 +4408,11 @@
 
               '<div class="pt-2 border-t border-slate-100 space-y-1.5">' +
                 '<div class="flex items-center justify-between">' +
-                  '<span class="text-[11px] font-bold text-slate-600">📝 期間施工工作狀況日誌（可記錄多筆日期與施工內容）</span>' +
-                  '<button type="button" onclick="addSubWorkLog(' + idx + ', ' + sIdx + ')" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded transition">' +
-                    '+ 新增工作紀錄' +
-                  '</button>' +
+                  '<span class="text-[11px] font-bold text-slate-600">📝 期間施工工作狀況日誌</span>' +
+                  '<button type="button" onclick="addSubWorkLog(' + idx + ', ' + sIdx + ')" class="text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold px-2 py-0.5 rounded transition">+ 新增施工紀錄</button>' +
                 '</div>' +
                 '<div class="space-y-1.5">' +
-                  (logRowsHtml || '<p class="text-[10px] text-slate-400 italic">尚未新增工作紀錄，點擊右上角「+ 新增工作紀錄」開始填寫</p>') +
+                  (logRowsHtml || '<p class="text-[10px] text-slate-400">尚無工作紀錄，可點右上角「+ 新增施工紀錄」填寫每日進度內容</p>') +
                 '</div>' +
               '</div>' +
             '</div>';
@@ -4459,40 +4424,38 @@
         const hasSubs = subs.length > 0;
         const mainSummary = getMainItemScheduleSummary(w);
 
-        return '<div id="progMainCard_' + idx + '" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5 transition">' +
+        return '<div id="progMainCard_' + idx + '" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
             '<div class="flex items-center gap-2 flex-wrap">' +
               '<span class="font-bold text-xs md:text-sm text-slate-800">' + w.name + '</span>' +
               toggleBtnHtml +
             '</div>' +
             '<div class="flex items-center gap-1.5">' +
-              '<span class="text-xs text-slate-500">' + (hasSubs ? '自動平均完成度' : '完成度') + '</span>' +
-              '<input id="actualInput_' + idx + '" type="number" min="0" max="100" step="0.01" value="' + fmtPct(w.actualPct) + '" ' + (hasSubs ? 'readonly' : 'oninput="onMainPctInput(' + idx + ')"') +
-                ' class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-right font-bold text-xs ' + (hasSubs ? 'bg-slate-200 text-slate-600 cursor-not-allowed' : 'bg-white text-sky-700') + '">' +
-              '<span class="text-xs font-bold text-slate-500">%</span>' +
+              '<span class="text-xs text-slate-500">完成度</span>' +
+              '<input id="actualInput_' + idx + '" type="number" min="0" max="100" step="0.01" value="' + fmtPct(w.actualPct) + '" ' + (hasSubs ? 'readonly' : 'oninput="onMainPctInput(' + idx + ')"') + ' class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold text-right ' + (hasSubs ? 'bg-slate-200 text-slate-600 cursor-not-allowed' : 'bg-white text-sky-700') + '">' +
+              '<span class="text-xs text-slate-500">%</span>' +
               '<span id="mainStatusBadge_' + idx + '">' + renderScheduleStatusBadge(mainSummary, true) + '</span>' +
             '</div>' +
           '</div>' +
 
-          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200/80">' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-white p-2.5 rounded-lg border border-slate-200">' +
             '<div>' +
-              '<label class="block text-slate-500 mb-0.5">計劃開工日</label>' +
-              '<input id="mainPlanStart_' + idx + '" type="date" value="' + (w.plannedStart || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-slate-300 rounded px-2 py-1 text-xs">' +
+              '<label class="block text-slate-400 mb-0.5">計劃開工日</label>' +
+              '<input id="mainPlanStart_' + idx + '" type="date" value="' + (w.plannedStart || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs">' +
             '</div>' +
             '<div>' +
-              '<label class="block text-slate-500 mb-0.5">計劃完工日</label>' +
-              '<input id="mainPlanEnd_' + idx + '" type="date" value="' + (w.plannedEnd || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-slate-300 rounded px-2 py-1 text-xs">' +
+              '<label class="block text-slate-400 mb-0.5">計劃完工日</label>' +
+              '<input id="mainPlanEnd_' + idx + '" type="date" value="' + (w.plannedEnd || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-slate-300 rounded px-1.5 py-1 text-xs">' +
             '</div>' +
             '<div>' +
               '<label class="block text-sky-700 font-semibold mb-0.5">實際開工日</label>' +
-              '<input id="mainActStart_' + idx + '" type="date" value="' + (w.actualStart || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-sky-300 bg-sky-50/40 rounded px-2 py-1 text-xs">' +
+              '<input id="mainActStart_' + idx + '" type="date" value="' + (w.actualStart || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-sky-300 bg-sky-50/40 rounded px-1.5 py-1 text-xs">' +
             '</div>' +
             '<div>' +
               '<label class="block text-emerald-700 font-semibold mb-0.5">實際完工日</label>' +
-              '<input id="mainActEnd_' + idx + '" type="date" value="' + (w.actualEnd || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-emerald-300 bg-emerald-50/40 rounded px-2 py-1 text-xs">' +
+              '<input id="mainActEnd_' + idx + '" type="date" value="' + (w.actualEnd || "") + '" onchange="onMainDateChange(' + idx + ')" class="w-full border border-emerald-300 bg-emerald-50/40 rounded px-1.5 py-1 text-xs">' +
             '</div>' +
           '</div>' +
-
           subHtml +
         '</div>';
       }).join("");
@@ -4504,7 +4467,7 @@
         return;
       }
       syncProgressDomToTempList();
-      const sub = tempProgressWbsList[wIdx] && tempProgressWbsList[wIdx].subItems && tempProgressWbsList[wIdx].subItems[sIdx];
+      const sub = tempProgressWbsList[wIdx] && tempProgressWbsList[wIdx].subItems[sIdx];
       if (!sub) return;
       if (!Array.isArray(sub.workLogs)) sub.workLogs = [];
       sub.workLogs.push({
@@ -4515,14 +4478,14 @@
     }
 
     function updateSubWorkLogField(wIdx, sIdx, lIdx, field, val) {
-      const sub = tempProgressWbsList[wIdx] && tempProgressWbsList[wIdx].subItems && tempProgressWbsList[wIdx].subItems[sIdx];
+      const sub = tempProgressWbsList[wIdx] && tempProgressWbsList[wIdx].subItems[sIdx];
       if (!sub || !sub.workLogs || !sub.workLogs[lIdx]) return;
       sub.workLogs[lIdx][field] = val;
     }
 
     function removeSubWorkLog(wIdx, sIdx, lIdx) {
       syncProgressDomToTempList();
-      const sub = tempProgressWbsList[wIdx] && tempProgressWbsList[wIdx].subItems && tempProgressWbsList[wIdx].subItems[sIdx];
+      const sub = tempProgressWbsList[wIdx] && tempProgressWbsList[wIdx].subItems[sIdx];
       if (!sub || !sub.workLogs) return;
       sub.workLogs.splice(lIdx, 1);
       renderProgressModalBody();
@@ -4539,20 +4502,21 @@
         const ev = evaluateDateSchedule(w.plannedStart, w.plannedEnd, w.actualStart, w.actualEnd, w.actualPct);
         w.actualPct = ev.pct;
         document.getElementById("actualInput_" + wIdx).value = ev.pct;
+        document.getElementById("mainStatusBadge_" + wIdx).innerHTML = renderScheduleStatusBadge(ev, true);
+      } else {
+        const summary = getMainItemScheduleSummary(w);
+        document.getElementById("mainStatusBadge_" + wIdx).innerHTML = renderScheduleStatusBadge(summary, true);
       }
-      const summary = getMainItemScheduleSummary(w);
-      document.getElementById("mainStatusBadge_" + wIdx).innerHTML = renderScheduleStatusBadge(summary, true);
     }
 
     function onMainPctInput(wIdx) {
       const w = tempProgressWbsList[wIdx];
-      const raw = parseFloat(document.getElementById("actualInput_" + wIdx).value);
-      w.actualPct = fmtPct(Math.min(100, Math.max(0, isNaN(raw) ? 0 : raw)));
+      const val = fmtPct(Math.min(100, Math.max(0, parseFloat(document.getElementById("actualInput_" + wIdx).value) || 0)));
+      w.actualPct = val;
     }
 
     function onSubDateChange(wIdx, sIdx) {
-      const w = tempProgressWbsList[wIdx];
-      const sub = w.subItems[sIdx];
+      const sub = tempProgressWbsList[wIdx].subItems[sIdx];
       sub.plannedStart = document.getElementById("subPlanStart_" + wIdx + "_" + sIdx).value;
       sub.plannedEnd = document.getElementById("subPlanEnd_" + wIdx + "_" + sIdx).value;
       sub.actualStart = document.getElementById("subActStart_" + wIdx + "_" + sIdx).value;
@@ -4560,7 +4524,6 @@
 
       const ev = evaluateDateSchedule(sub.plannedStart, sub.plannedEnd, sub.actualStart, sub.actualEnd, sub.actualPct);
       sub.actualPct = ev.pct;
-
       document.getElementById("subActPct_" + wIdx + "_" + sIdx).value = ev.pct;
       document.getElementById("subStatusBadge_" + wIdx + "_" + sIdx).innerHTML = renderScheduleStatusBadge(ev, true);
 
@@ -4568,20 +4531,48 @@
     }
 
     function onSubPctInput(wIdx, sIdx) {
-      const w = tempProgressWbsList[wIdx];
-      const sub = w.subItems[sIdx];
-      const raw = parseFloat(document.getElementById("subActPct_" + wIdx + "_" + sIdx).value);
-      sub.actualPct = fmtPct(Math.min(100, Math.max(0, isNaN(raw) ? 0 : raw)));
+      const sub = tempProgressWbsList[wIdx].subItems[sIdx];
+      const val = fmtPct(Math.min(100, Math.max(0, parseFloat(document.getElementById("subActPct_" + wIdx + "_" + sIdx).value) || 0)));
+      sub.actualPct = val;
       recalcMainFromSubsInModal(wIdx);
     }
 
     function recalcMainFromSubsInModal(wIdx) {
       const w = tempProgressWbsList[wIdx];
-      if (!w.subItems || w.subItems.length === 0) return;
-      const sum = w.subItems.reduce((acc, s) => acc + (Number(s.actualPct) || 0), 0);
-      const avg = fmtPct(sum / w.subItems.length);
+      const subs = w.subItems || [];
+      if (subs.length === 0) return;
+
+      const avg = fmtPct(subs.reduce((s, x) => s + (Number(x.actualPct) || 0), 0) / subs.length);
       w.actualPct = avg;
-      document.getElementById("actualInput_" + wIdx).value = avg;
+      const mainInp = document.getElementById("actualInput_" + wIdx);
+      if (mainInp) mainInp.value = avg;
+
+      const pStarts = subs.map(s => s.plannedStart).filter(Boolean).sort();
+      const pEnds = subs.map(s => s.plannedEnd).filter(Boolean).sort();
+      const aStarts = subs.map(s => s.actualStart).filter(Boolean).sort();
+      const allDone = subs.every(s => Boolean(s.actualEnd));
+      const aEnds = allDone ? subs.map(s => s.actualEnd).filter(Boolean).sort() : [];
+
+      if (pStarts.length > 0) {
+        w.plannedStart = pStarts[0];
+        document.getElementById("mainPlanStart_" + wIdx).value = w.plannedStart;
+      }
+      if (pEnds.length > 0) {
+        w.plannedEnd = pEnds[pEnds.length - 1];
+        document.getElementById("mainPlanEnd_" + wIdx).value = w.plannedEnd;
+      }
+      if (aStarts.length > 0) {
+        w.actualStart = aStarts[0];
+        document.getElementById("mainActStart_" + wIdx).value = w.actualStart;
+      }
+      if (allDone && aEnds.length > 0) {
+        w.actualEnd = aEnds[aEnds.length - 1];
+        document.getElementById("mainActEnd_" + wIdx).value = w.actualEnd;
+      } else {
+        w.actualEnd = "";
+        document.getElementById("mainActEnd_" + wIdx).value = "";
+      }
+
       const summary = getMainItemScheduleSummary(w);
       document.getElementById("mainStatusBadge_" + wIdx).innerHTML = renderScheduleStatusBadge(summary, true);
     }
@@ -4594,19 +4585,20 @@
 
     function saveProgressSettings(e) {
       e.preventDefault();
-      const proj = getCurrentProject();
       syncProgressDomToTempList();
+      const proj = getCurrentProject();
 
       tempProgressWbsList.forEach(w => {
+        delete w.modalExpanded;
         if (Array.isArray(w.subItems)) {
           w.subItems = w.subItems.filter(sub => (sub.name || "").trim() !== "");
           w.subItems.forEach(sub => {
+            sub.name = sub.name.trim();
             if (Array.isArray(sub.workLogs)) {
-              sub.workLogs = sub.workLogs.filter(lg => (lg.content || "").trim() !== "" || (lg.date || "").trim() !== "");
+              sub.workLogs = sub.workLogs.filter(lg => (lg.date && lg.date.trim() !== "") || (lg.content && lg.content.trim() !== ""));
             }
           });
         }
-        delete w.modalExpanded;
       });
 
       proj.wbsBudgets = normalizeWbsList(tempProgressWbsList);
@@ -4616,64 +4608,27 @@
       renderAll();
     }
 
-    function addExpense(e) {
-      e.preventDefault();
-      const proj = getCurrentProject();
-
-      if (!isProActive() && proj.expenses.length >= FREE_MAX_EXPENSES) {
-        openUpgradeModal("無上限現場進料記帳（免費版上限 " + FREE_MAX_EXPENSES + " 筆）");
-        return;
-      }
-
-      const dateVal = document.getElementById("expDate").value || getCurrentLocalDate();
-      const name = document.getElementById("expName").value.trim();
-      const spec = document.getElementById("expSpec").value.trim();
-      const qty = parseFloat(document.getElementById("expQty").value) || 0;
-      const unit = document.getElementById("expUnit").value.trim() || "式";
-
-      proj.expenses.unshift({
-        date: dateVal,
-        name,
-        spec,
-        qty,
-        unit,
-        photo: pendingNewReceiptPhoto || ""
-      });
-
-      const updatedSet = new Set();
-      selectedPhotoIndices.forEach(oldIdx => updatedSet.add(oldIdx + 1));
-      selectedPhotoIndices = updatedSet;
-
-      saveState();
-      renderAll();
-
-      document.getElementById("expName").value = "";
-      document.getElementById("expSpec").value = "";
-      document.getElementById("expQty").value = "";
-      clearNewReceiptPhoto();
-    }
-
     function openEditExpenseModal(idx) {
       const proj = getCurrentProject();
-      const item = proj.expenses[idx];
-      if (!item) return;
+      const exp = proj.expenses[idx];
+      if (!exp) return;
 
       document.getElementById("editExpIndex").value = idx;
-      document.getElementById("editExpDate").value = item.date || getCurrentLocalDate();
-      document.getElementById("editExpName").value = item.name;
-      document.getElementById("editExpSpec").value = item.spec;
-      document.getElementById("editExpQty").value = item.qty;
-      document.getElementById("editExpUnit").value = item.unit || "式";
+      document.getElementById("editExpDate").value = exp.date || getCurrentLocalDate();
+      document.getElementById("editExpName").value = exp.name;
+      document.getElementById("editExpSpec").value = exp.spec;
+      document.getElementById("editExpQty").value = exp.qty;
+      document.getElementById("editExpUnit").value = exp.unit || "式";
 
-      pendingEditReceiptPhoto = item.photo || "";
-      const box = document.getElementById("editReceiptPreviewBox");
+      pendingEditReceiptPhoto = exp.photo || "";
+      const previewBox = document.getElementById("editReceiptPreviewBox");
       if (pendingEditReceiptPhoto) {
         document.getElementById("editReceiptPreviewImg").src = pendingEditReceiptPhoto;
-        box.classList.remove("hidden");
-        box.classList.add("flex");
+        previewBox.classList.remove("hidden");
+        previewBox.classList.add("flex");
       } else {
-        box.classList.add("hidden");
-        box.classList.remove("flex");
+        previewBox.classList.add("hidden");
+        previewBox.classList.remove("flex");
       }
 
       document.getElementById("editExpenseModal").classList.remove("hidden");
@@ -4688,17 +4643,27 @@
     function saveEditedExpense(e) {
       e.preventDefault();
       const proj = getCurrentProject();
-      const idx = Number(document.getElementById("editExpIndex").value);
-      if (!proj.expenses[idx]) return;
+      const idx = parseInt(document.getElementById("editExpIndex").value, 10);
+      if (isNaN(idx) || !proj.expenses[idx]) return;
+
+      const newDate = document.getElementById("editExpDate").value || getCurrentLocalDate();
+      const newName = document.getElementById("editExpName").value.trim();
+      const newSpec = document.getElementById("editExpSpec").value.trim();
+      const newQty = Number(document.getElementById("editExpQty").value);
+      const newUnit = document.getElementById("editExpUnit").value.trim() || "式";
 
       proj.expenses[idx] = {
-        date: document.getElementById("editExpDate").value,
-        name: document.getElementById("editExpName").value.trim(),
-        spec: document.getElementById("editExpSpec").value.trim(),
-        qty: parseFloat(document.getElementById("editExpQty").value) || 0,
-        unit: document.getElementById("editExpUnit").value.trim() || "式",
+        date: newDate,
+        name: newName,
+        spec: newSpec,
+        qty: newQty,
+        unit: newUnit,
         photo: pendingEditReceiptPhoto || ""
       };
+
+      if (!pendingEditReceiptPhoto) {
+        selectedPhotoIndices.delete(idx);
+      }
 
       saveState();
       closeEditExpenseModal();
@@ -4707,16 +4672,12 @@
 
     function deleteExpense(idx) {
       const proj = getCurrentProject();
-      if (confirm("確定要刪除這筆現場記帳紀錄嗎？")) {
+      const exp = proj.expenses[idx];
+      if (!exp) return;
+
+      if (confirm("確定要刪除「" + exp.name + "（" + exp.spec + " / " + exp.qty + " " + (exp.unit || "式") + "）」這筆現場記帳紀錄嗎？")) {
         proj.expenses.splice(idx, 1);
-
-        const nextSet = new Set();
-        selectedPhotoIndices.forEach(oldIdx => {
-          if (oldIdx < idx) nextSet.add(oldIdx);
-          else if (oldIdx > idx) nextSet.add(oldIdx - 1);
-        });
-        selectedPhotoIndices = nextSet;
-
+        selectedPhotoIndices.clear();
         saveState();
         renderAll();
       }
@@ -4724,19 +4685,24 @@
 
     function renderChart() {
       const proj = getCurrentProject();
-      const ctx = document.getElementById("costChart").getContext("2d");
-      const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
-      const labels = majorItems.map(w => w.name.split("（")[0].substring(0, 12));
-      const dataValues = majorItems.map(w => Math.round(w.budget / 10000));
-
+      const canvas = document.getElementById("costChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
       if (chartInstance) chartInstance.destroy();
+
+      const majorItems = proj.wbsBudgets.filter(w => w.isMajor);
+      const labels = majorItems.map(w => w.name.replace(/^[0-9]+[\.、]\s*/, ""));
+      const budgets = majorItems.map(w => w.budget);
+      const palette = ["#0ea5e9", "#f59e0b", "#10b981", "#6366f1", "#ec4899", "#14b8a6", "#8b5cf6", "#f43f5e"];
+      const bgColors = majorItems.map((_, i) => palette[i % palette.length]);
+
       chartInstance = new Chart(ctx, {
         type: "doughnut",
         data: {
-          labels,
+          labels: labels,
           datasets: [{
-            data: dataValues,
-            backgroundColor: ["#f59e0b", "#0ea5e9", "#10b981", "#6366f1", "#f43f5e", "#8b5cf6", "#14b8a6"],
+            data: budgets,
+            backgroundColor: bgColors,
             borderWidth: 2,
             borderColor: "#ffffff"
           }]
@@ -4746,50 +4712,74 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
-            tooltip: { callbacks: { label: (c) => " " + c.label + ": " + c.raw.toLocaleString() + " 萬元" } }
-          },
-          cutout: "62%"
+            tooltip: {
+              callbacks: {
+                label: (context) => " " + context.label + "：" + Math.round(context.raw / 10000).toLocaleString() + " 萬元"
+              }
+            }
+          }
         }
       });
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      const proj = getCurrentProject();
+
+      if (!isProActive() && proj.expenses.length >= FREE_MAX_EXPENSES) {
+        openUpgradeModal("現場進料記帳超過 " + FREE_MAX_EXPENSES + " 筆上限（升級 PRO 享不限筆數）");
+        return;
+      }
+
+      const dateVal = document.getElementById("expDate").value || getCurrentLocalDate();
+      const name = document.getElementById("expName").value.trim();
+      const spec = document.getElementById("expSpec").value.trim();
+      const qty = Number(document.getElementById("expQty").value);
+      const unit = document.getElementById("expUnit").value.trim() || "式";
+
+      proj.expenses.unshift({
+        date: dateVal,
+        name,
+        spec,
+        qty,
+        unit,
+        photo: isProActive() ? pendingNewReceiptPhoto : ""
+      });
+
+      selectedPhotoIndices.clear();
+      clearNewReceiptPhoto();
+
+      saveState();
+      renderAll();
+
+      document.getElementById("expName").value = "";
+      document.getElementById("expSpec").value = "";
+      document.getElementById("expQty").value = "";
+      document.getElementById("expUnit").value = "";
     }
 
     function exportCSV() {
       const proj = getCurrentProject();
       const proOk = isProActive();
-      const filtered = getFilteredExpenseEntries().map(item => item.e);
+      const rowsToExport = proOk ? proj.expenses : proj.expenses.slice(0, FREE_MAX_CSV_ROWS);
 
-      const rowsToExport = proOk ? filtered : filtered.slice(0, FREE_MAX_CSV_ROWS);
-      const isTruncated = !proOk && filtered.length > FREE_MAX_CSV_ROWS;
-
-      let csv = "\uFEFF© 2026 築帳通 CivilCost 版權所有\n";
-      csv += "案場名稱,日期,名稱,規格,數量,單位,是否已附單據照片\n";
+      let csv = "\uFEFF日期,名稱,規格,數量,單位,是否附單據照片\n";
       rowsToExport.forEach(e => {
-        csv += '"' + proj.projectName + '","' + e.date + '","' + e.name + '","' + e.spec + '",' + e.qty + ',"' + (e.unit || "式") + '","' + (e.photo ? "已附單據" : "無") + '"\n';
+        csv += '"' + (e.date || "") + '","' + e.name + '","' + e.spec + '",' + e.qty + ',"' + (e.unit || "式") + '","' + (e.photo ? "有" : "無") + '"\n';
       });
-      if (isTruncated) {
-        csv += '"【免費版體驗限制：僅匯出前 ' + FREE_MAX_CSV_ROWS + ' 筆，升級 PRO 專業版即可匯出全部 ' + filtered.length + ' 筆進料明細】","","","","","",""\n';
-      }
-
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = proj.projectName + "_進料數量明細_" + getCurrentLocalDate() + ".csv";
-      link.click();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = proj.projectName + "_現場進料統計明細" + (proOk ? "_完整版" : "_免費體驗前10筆") + "_" + getCurrentLocalDate() + ".csv";
+      a.click();
 
-      if (isTruncated) {
+      if (!proOk && proj.expenses.length > FREE_MAX_CSV_ROWS) {
         setTimeout(() => {
-          openUpgradeModal("匯出全部 " + filtered.length + " 筆進料明細 CSV");
+          openUpgradeModal("匯出全部 " + proj.expenses.length + " 筆完整進料明細 CSV");
         }, 400);
       }
     }
-
-    document.addEventListener("click", (e) => {
-      const searchBox = document.getElementById("progressJumpSearchInput");
-      const resultsBox = document.getElementById("progressJumpResultsBox");
-      if (resultsBox && searchBox && !searchBox.contains(e.target) && !resultsBox.contains(e.target)) {
-        resultsBox.classList.add("hidden");
-      }
-    });
 
     renderAll();
   </script>
